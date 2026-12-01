@@ -81,9 +81,7 @@ class PyChopEvaluator:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             return np.asarray(
-                self.instrument.getResolution(
-                    Etrans=list(energy_transfers), Ei_in=e_init
-                ),
+                self.instrument.getResolution(Etrans=list(energy_transfers), Ei_in=e_init),
                 dtype=float,
             )
 
@@ -152,11 +150,7 @@ def assign_outcomes(
                 notes["setEi limits narrower than resins' e_init restriction"] += 1
 
             resolution = evaluator.resolution(case.e_init)
-            outcome = (
-                Outcome.NO_TRANSMISSION
-                if np.any(np.isnan(resolution))
-                else Outcome.VALUE
-            )
+            outcome = Outcome.NO_TRANSMISSION if np.any(np.isnan(resolution)) else Outcome.VALUE
             rows.append((case, outcome, ""))
     return rows, notes
 
@@ -172,9 +166,7 @@ def build_arrays(
     resolution = np.full((n_cases, n_points), np.nan)
 
     for i, (case, outcome, reason) in enumerate(rows):
-        frequencies = list(case.frequencies) + [0] * (
-            MAX_FREQUENCIES - len(case.frequencies)
-        )
+        frequencies = list(case.frequencies) + [0] * (MAX_FREQUENCIES - len(case.frequencies))
         cases_arr[i] = (
             case.configuration,
             case.e_init,
@@ -215,9 +207,7 @@ def generate_entry(
 
     # Build evaluators for each configuration
     evaluators = {
-        name: PyChopEvaluator(
-            entry["pychop_name"], config_map.get(name, name), n_points
-        )
+        name: PyChopEvaluator(entry["pychop_name"], config_map.get(name, name), n_points)
         for name in config_specs
     }
 
@@ -243,9 +233,7 @@ def generate_entry(
 
     counts = Counter(Outcome.from_index(c) for c in arrays["cases"]["outcome"])
     summary = ", ".join(f"{outcome}={counts[outcome]}" for outcome in Outcome)
-    print(
-        f"{path.name}: {len(rows)} cases ({summary}); {path.stat().st_size / 1e3:.0f} kB"
-    )
+    print(f"{path.name}: {len(rows)} cases ({summary}); {path.stat().st_size / 1e3:.0f} kB")
     for note, count in notes.items():
         print(f"  note: {count} cases where {note}")
     return path
@@ -256,9 +244,7 @@ def get_parser() -> argparse.ArgumentParser:
         description=__doc__,
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument(
-        "--env", required=True, help="Mantid environment name, e.g. mantid615"
-    )
+    parser.add_argument("--env", required=True, help="Mantid environment name, e.g. mantid615")
     parser.add_argument("--out", type=Path, default=BUILD_DATA, help="Output directory")
     parser.add_argument(
         "--only",

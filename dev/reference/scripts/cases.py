@@ -152,9 +152,7 @@ class ConfigurationSpec:
             cases.setdefault(key, SampledCase(self.name, energy, frequencies))
 
         # 1. Regular grid
-        for freqs, energy in itertools.product(
-            self.frequency_combinations, self.energies
-        ):
+        for freqs, energy in itertools.product(self.frequency_combinations, self.energies):
             add(energy, freqs)
 
         # 2. Edge points
@@ -186,7 +184,10 @@ class ConfigurationSpec:
             return Outcome.REJECTED_EI, "e_init"
 
         for allowed, setting, frequency in zip(
-            self.allowed_frequencies, self.frequency_settings, frequencies, strict=True,
+            self.allowed_frequencies,
+            self.frequency_settings,
+            frequencies,
+            strict=True,
         ):
             if frequency not in allowed:
                 return Outcome.REJECTED_FREQUENCY, setting
@@ -262,10 +263,7 @@ class InstrumentSpec:
             )
         return specs
 
-
-    def _parse_edge_points(
-        self, raw_edges: list[dict]
-    ) -> list[tuple[float, tuple[int, ...]]]:
+    def _parse_edge_points(self, raw_edges: list[dict]) -> list[tuple[float, tuple[int, ...]]]:
         """Flatten YAML edge declarations into concrete (energy, frequencies) test points.
 
         Parameters
@@ -286,5 +284,3 @@ class InstrumentSpec:
             freqs = tuple(int(edge[k]) for k in self.frequency_settings)
             points.extend((float(energy), freqs) for energy in edge["e_init"])
         return points
-
-

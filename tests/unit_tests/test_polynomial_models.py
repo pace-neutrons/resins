@@ -26,9 +26,7 @@ def floored(fit=FIT, minimum_sigma=0.5) -> FlooredPolynomialModel1D:
 
 
 def sigma(model, energies) -> np.ndarray:
-    return model.get_characteristics(np.asarray(energies, dtype=float)[:, None])[
-        "sigma"
-    ]
+    return model.get_characteristics(np.asarray(energies, dtype=float)[:, None])["sigma"]
 
 
 def test_registered():

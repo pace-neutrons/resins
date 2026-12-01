@@ -7,6 +7,7 @@ obtaining the :term:`resolution function` of an :term:`instrument`, please use t
 
 .. [VISION-paper] https://doi.org/10.1016/j.nima.2009.03.204
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -60,6 +61,7 @@ class VisionPaperModelData(ModelData):
     average_bragg_angle_graphite
         Average Bragg angle of the graphite analyser, in degrees.
     """
+
     primary_flight_path: float
     primary_flight_path_uncertainty: float
     sample_thickness: float
@@ -95,7 +97,8 @@ class VisionPaperModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMo
         Reference to the `VisionPaperModelData` type.
     citation
     """
-    input = ('energy_transfer',)
+
+    input = ("energy_transfer",)
 
     data_class = VisionPaperModelData
 
@@ -109,7 +112,9 @@ class VisionPaperModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMo
         self.l1 = model_data.primary_flight_path
         self.d_t = model_data.d_t
 
-        self.e0 = self.PLANCK ** 2 * 0.5 / self.NEUTRON_MASS * (0.5 / model_data.crystal_plane_spacing) ** 2
+        self.e0 = (
+            self.PLANCK**2 * 0.5 / self.NEUTRON_MASS * (0.5 / model_data.crystal_plane_spacing) ** 2
+        )
         self.nu0 = 0.5 * self.PLANCK / (self.NEUTRON_MASS * model_data.crystal_plane_spacing)
         self.one_over_l1 = 1 / self.l1
         self.distance_ratio = model_data.primary_flight_path_uncertainty * self.one_over_l1
@@ -120,15 +125,16 @@ class VisionPaperModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMo
         self.z2 = model_data.distance_sample_analyzer
         self.capital_t_over_z2 = self.capital_t / self.z2
 
-        self.d_a = model_data.sample_thickness ** 2 / 12
+        self.d_a = model_data.sample_thickness**2 / 12
         d_b = 0.7e-6
-        d_c = model_data.detector_thickness ** 2 / 12
-        self.db_dc_factor = (2 * d_b + d_c)
+        d_c = model_data.detector_thickness**2 / 12
+        self.db_dc_factor = 2 * d_b + d_c
 
         self.final_term = self.e0 / np.tan(self.theta) / self.z2 * model_data.d_r
 
-    def get_characteristics(self, points: Float[np.ndarray, 'energy_transfer dimension=1']
-                            ) -> dict[str, Float[np.ndarray, 'sigma']]:
+    def get_characteristics(
+        self, points: Float[np.ndarray, "energy_transfer dimension=1"]
+    ) -> dict[str, Float[np.ndarray, "sigma"]]:
         """
         Computes the broadening width at each value of energy transfer given by `points`.
 
@@ -151,8 +157,8 @@ class VisionPaperModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMo
             points = points[:, 0]
         except IndexError as e:
             raise InvalidPointsError(
-                f'The provided array of points (shape={points.shape}) is not valid. The points '
-                f'array must be a Nx1 2D array where N is the number of energy transfers.'
+                f"The provided array of points (shape={points.shape}) is not valid. The points "
+                f"array must be a Nx1 2D array where N is the number of energy transfers."
             ) from e
         e1 = points * self.REDUCED_PLANCK + self.e0 * (1 / np.sin(self.theta))
         z0 = self.l1 * (self.e0 / e1) ** 0.5
@@ -164,4 +170,4 @@ class VisionPaperModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMo
         sigma *= 2 * e1
         sigma -= self.final_term
 
-        return {'sigma': sigma}
+        return {"sigma": sigma}

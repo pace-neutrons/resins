@@ -79,9 +79,7 @@ def make_metadata(**extra) -> dict:
 
 def save_npz(path: Path, arrays: dict, metadata: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        path, metadata=np.array(json.dumps(metadata, sort_keys=True)), **arrays
-    )
+    np.savez_compressed(path, metadata=np.array(json.dumps(metadata, sort_keys=True)), **arrays)
 
 
 def load_npz(path: Path) -> tuple[dict, dict]:

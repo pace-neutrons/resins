@@ -78,9 +78,7 @@ class StaticSnappedPeaksMixin:
         return output[:, (mesh_length - 1) : (2 * mesh_length - 1)]
 
 
-class GenericBoxcar1DModel(
-    StaticSnappedPeaksMixin, SimpleBroaden1DMixin, InstrumentModel
-):
+class GenericBoxcar1DModel(StaticSnappedPeaksMixin, SimpleBroaden1DMixin, InstrumentModel):
     """
     A generic Boxcar model.
 
@@ -185,9 +183,7 @@ class GenericBoxcar1DModel(
         return out_kernel
 
 
-class GenericTriangle1DModel(
-    SimpleBroaden1DMixin, StaticSnappedPeaksMixin, InstrumentModel
-):
+class GenericTriangle1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, InstrumentModel):
     """
     A generic Triangle model.
 
@@ -286,9 +282,7 @@ class GenericTriangle1DModel(
         return kernel
 
 
-class GenericTrapezoid1DModel(
-    SimpleBroaden1DMixin, StaticSnappedPeaksMixin, InstrumentModel
-):
+class GenericTrapezoid1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, InstrumentModel):
     """
     A generic Trapezoid model.
 
@@ -415,9 +409,7 @@ class GenericTrapezoid1DModel(
         return kernel
 
 
-class GenericGaussian1DModel(
-    SimpleBroaden1DMixin, GaussianKernel1DMixin, InstrumentModel
-):
+class GenericGaussian1DModel(SimpleBroaden1DMixin, GaussianKernel1DMixin, InstrumentModel):
     """
     A generic Gaussian model.
 

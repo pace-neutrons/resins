@@ -2,6 +2,7 @@
 The main entry-point to the library - contains the `Instrument` class used for managing all data and
 computing :term:`resolution functions<resolution function>`.
 """
+
 from __future__ import annotations
 
 from collections import ChainMap
@@ -20,25 +21,26 @@ if TYPE_CHECKING:
     from .models.model_base import ModelData, InstrumentModel
 
 INSTRUMENT_MAP: dict[str, tuple[str, None | str]] = {
-    'ARCS': ('arcs.yaml', None),
-    'CNCS': ('cncs.yaml', None),
-    'HYSPEC': ('hyspec.yaml', None),
-    'IDEAL': ('ideal.yaml', None),
-    'Lagrange': ('lagrange.yaml', None),
-    'LET': ('let.yaml', None),
-    'MAPS': ('maps.yaml', None),
-    'MARI': ('mari.yaml', None),
-    'MERLIN': ('merlin.yaml', None),
-    'PANTHER': ('panther.yaml', None),
-    'TFXA': ('tosca.yaml', 'TFXA'),
-    'TOSCA': ('tosca.yaml', None),
-    'VISION': ('vision.yaml', None),
-    'SEQUOIA': ('sequoia.yaml', None),
+    "ARCS": ("arcs.yaml", None),
+    "CNCS": ("cncs.yaml", None),
+    "HYSPEC": ("hyspec.yaml", None),
+    "IDEAL": ("ideal.yaml", None),
+    "Lagrange": ("lagrange.yaml", None),
+    "LET": ("let.yaml", None),
+    "MAPS": ("maps.yaml", None),
+    "MARI": ("mari.yaml", None),
+    "MERLIN": ("merlin.yaml", None),
+    "PANTHER": ("panther.yaml", None),
+    "TFXA": ("tosca.yaml", "TFXA"),
+    "TOSCA": ("tosca.yaml", None),
+    "VISION": ("vision.yaml", None),
+    "SEQUOIA": ("sequoia.yaml", None),
 }
 
 
 class InvalidInstrumentError(Exception):
     """An Exception representing an invalid user input for the :term:`instrument` name."""
+
     pass
 
 
@@ -56,11 +58,13 @@ class InvalidModelError(Exception):
     instrument
         The instance of the `Instrument` object in which the `provided_name` was used.
     """
+
     def __init__(self, provided_name: str, instrument: Instrument):
         message = (
             f'"{provided_name}" is not a valid model for the {instrument.name} instrument '
-            f'version {instrument.version}. This instrument only supports the following '
-            f'models: {instrument.available_models}.')
+            f"version {instrument.version}. This instrument only supports the following "
+            f"models: {instrument.available_models}."
+        )
 
         super().__init__(message)
 
@@ -85,21 +89,29 @@ class InvalidConfigurationError(Exception):
         The invalid :term:`option` that the user provided for the `provided_name` configuration.
         If not provided, the `provided_name` itself is reported as an invalid configuration.
     """
-    def __init__(self, provided_name: str, model_name: str, instrument: Instrument,
-                 option: Optional[str] = None):
+
+    def __init__(
+        self,
+        provided_name: str,
+        model_name: str,
+        instrument: Instrument,
+        option: Optional[str] = None,
+    ):
         if option is None:
             message = (
                 f'"{provided_name}" is not a valid configuration for the {model_name} model '
-                f'of the {instrument.version} version of the {instrument.name} '
-                'instrument. This instrument only supports the following configurations: '
-                f'{instrument.possible_configurations_for_model(model_name)}.')
+                f"of the {instrument.version} version of the {instrument.name} "
+                "instrument. This instrument only supports the following configurations: "
+                f"{instrument.possible_configurations_for_model(model_name)}."
+            )
         else:
             message = (
                 f'"{option}" is not a valid option for the "{provided_name}" '
-                f'configuration of the {model_name} model of the {instrument.version} '
-                f'version of the {instrument.name} instrument. This configuration only '
-                f'supports the following options: '
-                f'{instrument.possible_options_for_model_and_configuration(model_name, provided_name)}.')
+                f"configuration of the {model_name} model of the {instrument.version} "
+                f"version of the {instrument.name} instrument. This configuration only "
+                f"supports the following options: "
+                f"{instrument.possible_options_for_model_and_configuration(model_name, provided_name)}."
+            )
 
         super().__init__(message)
 
@@ -125,41 +137,45 @@ class UnknownModelArgumentError(TypeError):
     instrument
         The instance of the `Instrument` object in which `provided_names` were used.
     """
+
     def __init__(
         self, provided_names: Collection[str], model_name: str, instrument: Instrument
     ) -> None:
         if not provided_names:
             raise ValueError(
-                "UnknownModelArgumentError should not be raised with empty "
-                "provided_names")
+                "UnknownModelArgumentError should not be raised with empty provided_names"
+            )
 
         if isinstance(provided_names, str):
-            raise TypeError(
-                "provided_names should be a collection object such as {'name'}.")
+            raise TypeError("provided_names should be a collection object such as {'name'}.")
 
         signature = instrument.get_model_signature(model_name)
-        accepted = ', '.join(
-            name for name in signature.parameters if name != 'model_name'
+        accepted = ", ".join(name for name in signature.parameters if name != "model_name")
+
+        names = ", ".join(f'"{name}"' for name in sorted(provided_names))
+        agreement = (
+            "is not a configuration or setting"
+            if len(provided_names) == 1
+            else "are not configurations or settings"
+        )
+        kwargs = (
+            f"This model accepts the following keyword arguments: {accepted}."
+            if accepted
+            else "This model accepts no keyword arguments."
         )
 
-        names = ', '.join(f'"{name}"' for name in sorted(provided_names))
-        agreement = (
-            'is not a configuration or setting' if len(provided_names) == 1
-            else 'are not configurations or settings')
-        kwargs = (
-            f'This model accepts the following keyword arguments: {accepted}.'
-            if accepted else 'This model accepts no keyword arguments.')
-
         message = (
-            f'{names} {agreement} of the {model_name} model of the '
-            f'{instrument.version} version of the {instrument.name} instrument. '
-            f'There may be a misspelling. {kwargs}')
+            f"{names} {agreement} of the {model_name} model of the "
+            f"{instrument.version} version of the {instrument.name} instrument. "
+            f"There may be a misspelling. {kwargs}"
+        )
 
         super().__init__(message)
 
 
 class InvalidVersionError(Exception):
     """An Exception representing an invalid user input for the :term:`version`                                                                         of an instrument."""
+
     pass
 
 
@@ -206,14 +222,26 @@ class Instrument:
     available_models_and_configurations
     all_available_models_options
     """
+
     name: str
     version: str
-    _models: dict[str, dict[str, Union[str, Union[dict[str, Union[float, int, str, list[float], dict]],
-    dict[str, dict[str, Union[float, int, str, list[float]]]]]]]]
+    _models: dict[
+        str,
+        dict[
+            str,
+            Union[
+                str,
+                Union[
+                    dict[str, Union[float, int, str, list[float], dict]],
+                    dict[str, dict[str, Union[float, int, str, list[float]]]],
+                ],
+            ],
+        ],
+    ]
     default_model: str
 
     def __str__(self):
-        return f'Instrument(name={self.name}, version={self.version})'
+        return f"Instrument(name={self.name}, version={self.version})"
 
     @classmethod
     def available_instruments(cls) -> list[str]:
@@ -248,10 +276,10 @@ class Instrument:
         --------
         This method performs an I/O (read) operation.
         """
-        with open(path, 'r') as f:
+        with open(path, "r") as f:
             data = yaml.safe_load(f)
 
-        return list(data['version']), data['default_version']
+        return list(data["version"]), data["default_version"]
 
     @classmethod
     def available_versions(cls, instrument_name: str) -> tuple[list[str], str]:
@@ -326,25 +354,27 @@ class Instrument:
         KeyError
             If certain parts of the file are egregiously incorrect.
         """
-        with open(path, 'r') as f:
+        with open(path, "r") as f:
             data = yaml.safe_load(f)
 
         if version is None:
-            version = data['default_version']
+            version = data["default_version"]
 
-        version_data = data['version']
+        version_data = data["version"]
         try:
             version_data = version_data[version]
         except KeyError:
             versions = list(version_data)
-            raise InvalidVersionError(f'"{version}" is not a valid version name. Only the following'
-                                      f' versions are supported for this instrument: {versions}')
+            raise InvalidVersionError(
+                f'"{version}" is not a valid version name. Only the following'
+                f" versions are supported for this instrument: {versions}"
+            )
 
         return cls(
-            data['name'],
+            data["name"],
             version,
-            version_data['models'],
-            version_data['default_model'],
+            version_data["models"],
+            version_data["default_model"],
         )
 
     @classmethod
@@ -425,7 +455,8 @@ class Instrument:
         except KeyError:
             raise InvalidInstrumentError(
                 f'"{instrument_name}" is not a valid instrument name. Only the following instruments are '
-                f'supported: {list(INSTRUMENT_MAP)}')
+                f"supported: {list(INSTRUMENT_MAP)}"
+            )
 
         return str(importlib.resources.files("resins.instrument_data") / file_name), implied_version
 
@@ -475,7 +506,8 @@ class Instrument:
         possible_configurations_for_model : List of configurations that can be chosen for this model
         """
         model, model_name = self._resolve_model(
-            model_name if model_name is not None else self.default_model)
+            model_name if model_name is not None else self.default_model
+        )
         configuration_kwargs, remaining = self._partition_kwargs(model, kwargs)
         if remaining:
             raise InvalidConfigurationError(next(iter(remaining)), model_name, self)
@@ -502,12 +534,10 @@ class Instrument:
             All the other keyword arguments, in their original order.
         """
         configurations = {
-            name: value for name, value in kwargs.items()
-            if name in model['configurations']
+            name: value for name, value in kwargs.items() if name in model["configurations"]
         }
         remaining = {
-            name: value for name, value in kwargs.items()
-            if name not in model['configurations']
+            name: value for name, value in kwargs.items() if name not in model["configurations"]
         }
         return configurations, remaining
 
@@ -554,17 +584,21 @@ class Instrument:
             If a value provided for a configuration is not one of its options.
         """
         configurations = []
-        for configuration_name, options in model['configurations'].items():
-            option = configuration_kwargs.get(configuration_name, options['default_option'])
+        for configuration_name, options in model["configurations"].items():
+            option = configuration_kwargs.get(configuration_name, options["default_option"])
             if option not in self._get_options(options):
-                raise InvalidConfigurationError(configuration_name, model['form'], self, option=option)
+                raise InvalidConfigurationError(
+                    configuration_name, model["form"], self, option=option
+                )
 
             configurations.append(options[option])
 
-        model_class = MODELS[model['form']]
-        return model_class.data_class(form=model['form'],
-                                      citation=model['citation'],
-                                      **ChainMap(*configurations, model['parameters']))
+        model_class = MODELS[model["form"]]
+        return model_class.data_class(
+            form=model["form"],
+            citation=model["citation"],
+            **ChainMap(*configurations, model["parameters"]),
+        )
 
     def _resolve_model(self, model_name: str) -> tuple[dict, str]:
         """
@@ -594,7 +628,9 @@ class Instrument:
 
         return model, model_name
 
-    def get_resolution_function(self, model_name: Optional[str] = None, **kwargs) -> InstrumentModel:
+    def get_resolution_function(
+        self, model_name: Optional[str] = None, **kwargs
+    ) -> InstrumentModel:
         """
         Generates a :term:`resolution function`, as modelled by the `model_name` :term:`model`.
 
@@ -665,8 +701,9 @@ class Instrument:
         >>> print(tosca.get_resolution_function('vision'))
         VisionPaperModel(citation="https://doi.org/10.1016/j.nima.2009.03.204")
         """
-        model, model_name = self._resolve_model(model_name if model_name is not None
-                                                else self.default_model)
+        model, model_name = self._resolve_model(
+            model_name if model_name is not None else self.default_model
+        )
         configuration_kwargs, settings = self._partition_kwargs(model, kwargs)
         self._reject_unknown_settings(model_name, settings)
 
@@ -729,39 +766,46 @@ class Instrument:
         from inspect import signature, Signature, Parameter
         from typing import Annotated, Literal
 
-        model, model_name = self._resolve_model(model_name if model_name is not None
-                                                else self.default_model)
+        model, model_name = self._resolve_model(
+            model_name if model_name is not None else self.default_model
+        )
         model_data = self._build_model_data(model, {})
         model_class = MODELS[model_data.form]
 
         signature = signature(model_class)
 
         params = {
-            'model_name': Parameter('model_name',
-                                    Parameter.POSITIONAL_OR_KEYWORD,
-                                    default=model_name,
-                                    annotation=Optional[str])
+            "model_name": Parameter(
+                "model_name",
+                Parameter.POSITIONAL_OR_KEYWORD,
+                default=model_name,
+                annotation=Optional[str],
+            )
         }
 
-        for configuration_name, options in model['configurations'].items():
+        for configuration_name, options in model["configurations"].items():
             option_names = self._get_options(options)
-            params[configuration_name] = Parameter(configuration_name,
-                                                   Parameter.KEYWORD_ONLY,
-                                                   default=options['default_option'],
-                                                   annotation=Literal[tuple(option_names)])
+            params[configuration_name] = Parameter(
+                configuration_name,
+                Parameter.KEYWORD_ONLY,
+                default=options["default_option"],
+                annotation=Literal[tuple(option_names)],
+            )
 
         for key, value in signature.parameters.items():
-            if key == 'model_data':
+            if key == "model_data":
                 continue
 
             args = {}
             try:
-                args['default'] = model_data.defaults[key]
+                args["default"] = model_data.defaults[key]
             except KeyError:
                 pass
 
             try:
-                args['annotation'] = Annotated[value.annotation, f'restriction={model_data.restrictions[key]}']
+                args["annotation"] = Annotated[
+                    value.annotation, f"restriction={model_data.restrictions[key]}"
+                ]
             except KeyError:
                 pass
 
@@ -830,18 +874,17 @@ class Instrument:
         str
             A string containing the nicely formatted table.
         """
-        contents = [['MODEL', 'ALIAS FOR', 'CONFIGURATIONS']]
+        contents = [["MODEL", "ALIAS FOR", "CONFIGURATIONS"]]
 
         for model_name, model_data in self._models.items():
             if isinstance(model_data, str):
-                contents.append([model_name, model_data, ''])
-            elif model_data['configurations']:
-                tmp = [['', '', config_name]
-                       for config_name in model_data['configurations']]
+                contents.append([model_name, model_data, ""])
+            elif model_data["configurations"]:
+                tmp = [["", "", config_name] for config_name in model_data["configurations"]]
                 tmp[0][0] = model_name
                 contents.extend(tmp)
             else:
-                contents.append([model_name, '', ''])
+                contents.append([model_name, "", ""])
 
         return _format_table(contents)
 
@@ -860,36 +903,38 @@ class Instrument:
         str
             A string containing the nicely formatted table.
         """
-        contents = [['MODEL', 'ALIAS FOR', 'CONFIGURATIONS', 'OPTIONS']]
+        contents = [["MODEL", "ALIAS FOR", "CONFIGURATIONS", "OPTIONS"]]
 
         for model_name, model_data in self._models.items():
             if isinstance(model_data, str):
-                contents.append([model_name, model_data, '', ''])
-            elif not model_data['configurations']:
-                contents.append([model_name, '', '', ''])
+                contents.append([model_name, model_data, "", ""])
+            elif not model_data["configurations"]:
+                contents.append([model_name, "", "", ""])
             else:
-                for i, (config_name, config_data) in enumerate(model_data['configurations'].items()):
-                    default = config_data['default_option']
+                for i, (config_name, config_data) in enumerate(
+                    model_data["configurations"].items()
+                ):
+                    default = config_data["default_option"]
                     first_option = True
                     for option_name in config_data:
-                        if option_name == 'default_option':
+                        if option_name == "default_option":
                             continue
 
                         if option_name == default:
-                            option = option_name + ' (default)'
+                            option = option_name + " (default)"
                         else:
                             option = option_name
 
                         if i == 0 and first_option:
-                            contents.append([model_name, '', config_name, option])
+                            contents.append([model_name, "", config_name, option])
                         elif first_option:
-                            contents.append(['', '', config_name, option])
+                            contents.append(["", "", config_name, option])
                         else:
-                            contents.append(['', '', '', option])
+                            contents.append(["", "", "", option])
 
                         first_option = False
 
-                    contents.append(['', '', '', ''])
+                    contents.append(["", "", "", ""])
                 contents.pop(-1)
 
         return _format_table(contents)
@@ -914,7 +959,7 @@ class Instrument:
         InvalidModelError
             If the provided `model_name` is not supported for this version of this instrument.
         """
-        return list(self._resolve_model(model_name)[0]['configurations'])
+        return list(self._resolve_model(model_name)[0]["configurations"])
 
     def possible_options_for_model(self, model_name: str) -> dict[str, list[str]]:
         """
@@ -939,12 +984,13 @@ class Instrument:
         """
         model, _ = self._resolve_model(model_name)
 
-        return {config: self._get_options(value)
-                for config, value in model['configurations'].items()}
+        return {
+            config: self._get_options(value) for config, value in model["configurations"].items()
+        }
 
-    def possible_options_for_model_and_configuration(self,
-                                                     model_name: str,
-                                                     configuration: str) -> list[str]:
+    def possible_options_for_model_and_configuration(
+        self, model_name: str, configuration: str
+    ) -> list[str]:
         """
         Lists each :term:`option` that can be chosen for a given :term:`configuration` of the
         `model_name` :term:`model`.
@@ -969,7 +1015,7 @@ class Instrument:
             If the provided `configuration` is not supported for the `model_name` model of this
             instrument.
         """
-        configurations = self._resolve_model(model_name)[0]['configurations']
+        configurations = self._resolve_model(model_name)[0]["configurations"]
 
         try:
             configurations = configurations[configuration]
@@ -998,7 +1044,7 @@ class Instrument:
         options
             A list of options as found in the provided `configuration` dictionary.
         """
-        return [value for value in configuration if value != 'default_option']
+        return [value for value in configuration if value != "default_option"]
 
     def default_option_for_configuration(self, model_name: str, configuration: str) -> str:
         """
@@ -1025,14 +1071,14 @@ class Instrument:
             If the provided `configuration` is not supported for the `model_name` model of this
             instrument.
         """
-        configurations = self._resolve_model(model_name)[0]['configurations']
+        configurations = self._resolve_model(model_name)[0]["configurations"]
 
         try:
             configurations = configurations[configuration]
         except KeyError:
             raise InvalidConfigurationError(configuration, model_name, self)
 
-        return configurations['default_option']
+        return configurations["default_option"]
 
 
 def _format_table(contents: list[list[str]], padding: int = 4) -> str:
@@ -1065,7 +1111,7 @@ def _format_table(contents: list[list[str]], padding: int = 4) -> str:
     data_line = "| " + "| ".join(f"{{:<{length + padding - 1}}}" for length in longest) + "|"
 
     it = _split_on_model(contents)
-    formatted = ('\n'.join(data_line.format(*row) for row in blk) for blk in it)
+    formatted = ("\n".join(data_line.format(*row) for row in blk) for blk in it)
 
     return f"""\
 {sep_line}

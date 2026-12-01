@@ -8,10 +8,10 @@ from resins.models import MODELS
 
 OUT_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    'include',
-    'auto-instruments'
+    "include",
+    "auto-instruments",
 )
-MAX = int(2 ** 31)
+MAX = int(2**31)
 
 
 def main():
@@ -24,16 +24,16 @@ def main():
     for instrument_name in instruments:
         file, _ = Instrument._get_file(instrument_name)
 
-        with open(file, 'r') as f:
+        with open(file, "r") as f:
             data = yaml.safe_load(f)
 
-        out_path = os.path.join(OUT_DIR, f'{data["name"].lower()}-auto.rst')
+        out_path = os.path.join(OUT_DIR, f"{data['name'].lower()}-auto.rst")
 
         rst, data = generate_rst(data)
 
         rst += generate_data_section(data)
 
-        with open(out_path, 'w') as f:
+        with open(out_path, "w") as f:
             f.write(rst)
 
 
@@ -51,94 +51,99 @@ def generate_rst(data):
     out
         The nicely rst formatted page.
     """
-    out = 'Versions\n********\n\n'
+    out = "Versions\n********\n\n"
 
-    default_version = data['default_version']
-    for version_name in data['version'].keys():
+    default_version = data["default_version"]
+    for version_name in data["version"].keys():
         if version_name == default_version:
-            out += f'* :ref:`{version_name}-version` (default)\n'
+            out += f"* :ref:`{version_name}-version` (default)\n"
         else:
-            out += f'* :ref:`{version_name}-version`\n'
+            out += f"* :ref:`{version_name}-version`\n"
 
-    out += '\n'
+    out += "\n"
 
-    for version_name, version_data in data['version'].items():
+    for version_name, version_data in data["version"].items():
         link = get_link(version_name)
-        out += f'.. _{version_name}-version:\n\n' \
-               f'{version_name}\n' \
-               f'{len(version_name) * "="}\n\n' \
-               f'For details on the parameters associated with the {version_name} version, please' \
-               f' see the :iref:ref:`{version_name} data<{link}>`.\n\n' \
-                'Models\n------\n\n'
+        out += (
+            f".. _{version_name}-version:\n\n"
+            f"{version_name}\n"
+            f"{len(version_name) * '='}\n\n"
+            f"For details on the parameters associated with the {version_name} version, please"
+            f" see the :iref:ref:`{version_name} data<{link}>`.\n\n"
+            "Models\n------\n\n"
+        )
 
-        default_model = version_data['default_model']
-        for model_name in version_data['models'].keys():
+        default_model = version_data["default_model"]
+        for model_name in version_data["models"].keys():
             if model_name == default_model:
-                out += f'* :ref:`{version_name}-{model_name}-model` (default)\n'
+                out += f"* :ref:`{version_name}-{model_name}-model` (default)\n"
             else:
-                out += f'* :ref:`{version_name}-{model_name}-model`\n'
+                out += f"* :ref:`{version_name}-{model_name}-model`\n"
 
-        out += '\n'
+        out += "\n"
 
-        for model_name, model_data in version_data['models'].items():
+        for model_name, model_data in version_data["models"].items():
             if isinstance(model_data, str):
-                out += f'.. _{version_name}-{model_name}-model:\n\n' \
-                       f'{model_name}\n' \
-                       f'{len(model_name) * "^"}\n\n' \
-                       f'This is the recommended {model_name} model - it is an alias for the ' \
-                       f':ref:`{version_name}-{model_data}-model` model, which is the model ' \
-                       f'actually containing the data.\n\n' \
-                       f'.. important::\n\n' \
-                       f'    {model_name} refers to the best version of this model - using a ' \
-                       f'    specific version may run the risk using a model with known bugs or ' \
-                       f'    other issues and is not advisable unless replicating the results of ' \
-                       f'    a given version of the model.\n\n'
+                out += (
+                    f".. _{version_name}-{model_name}-model:\n\n"
+                    f"{model_name}\n"
+                    f"{len(model_name) * '^'}\n\n"
+                    f"This is the recommended {model_name} model - it is an alias for the "
+                    f":ref:`{version_name}-{model_data}-model` model, which is the model "
+                    f"actually containing the data.\n\n"
+                    f".. important::\n\n"
+                    f"    {model_name} refers to the best version of this model - using a "
+                    f"    specific version may run the risk using a model with known bugs or "
+                    f"    other issues and is not advisable unless replicating the results of "
+                    f"    a given version of the model.\n\n"
+                )
                 continue
 
             cls = MODELS[model_data["form"]]
             module = inspect.getmodule(cls)
             link = get_link(version_name, model_name)
 
-            out += f'.. _{version_name}-{model_name}-model:\n\n' \
-                   f'{model_name}\n' \
-                   f'{len(model_name) * "^"}\n\n' \
-                   f'This section contains the data for the {version_name} instrument associated ' \
-                   f'with the {model_name} model. For more information about how the model works ' \
-                   f'and its implementation, please see ' \
-                   f':py:class:`{module.__name__}.{cls.__name__}`. For more information on the ' \
-                   f'model parameters, please see :iref:ref:`{model_name} model data<{link}>`.\n\n'
+            out += (
+                f".. _{version_name}-{model_name}-model:\n\n"
+                f"{model_name}\n"
+                f"{len(model_name) * '^'}\n\n"
+                f"This section contains the data for the {version_name} instrument associated "
+                f"with the {model_name} model. For more information about how the model works "
+                f"and its implementation, please see "
+                f":py:class:`{module.__name__}.{cls.__name__}`. For more information on the "
+                f"model parameters, please see :iref:ref:`{model_name} model data<{link}>`.\n\n"
+            )
 
-            if not model_data['configurations']:
-                out += 'Configurations: NONE\n\n'
+            if not model_data["configurations"]:
+                out += "Configurations: NONE\n\n"
                 continue
             else:
-                out += 'Configurations:\n\n'
+                out += "Configurations:\n\n"
 
-            for config_name, config_data in model_data['configurations'].items():
+            for config_name, config_data in model_data["configurations"].items():
                 config_link = get_link(version_name, model_name, config_name)
-                out += f'* :iref:ref:`{config_name}<{config_link}>`\n\n'
+                out += f"* :iref:ref:`{config_name}<{config_link}>`\n\n"
 
-                default_option = config_data['default_option']
+                default_option = config_data["default_option"]
                 for option_name in config_data.keys():
                     link = get_link(version_name, model_name, config_name)
 
-                    if option_name == 'default_option':
+                    if option_name == "default_option":
                         continue
                     else:
-                        out += f'  * :iref:ref:`{option_name}<{link}>`'
+                        out += f"  * :iref:ref:`{option_name}<{link}>`"
 
                         if option_name == default_option:
-                            out +=  ' (default)\n'
+                            out += " (default)\n"
                         else:
-                            out += '\n'
+                            out += "\n"
 
-
-                out += '\n'
+                out += "\n"
 
     return out, data
 
 
-def generate_data_section(data: dict, target_role: str = ':iref:target:'):
+def generate_data_section(data: dict, target_role: str = ":iref:target:"):
     """
     Generates the data section of an instrument's documentation, effectively reproducing
     `yaml.dump` but with sphinx roles injected to serve as targets for links.
@@ -155,63 +160,64 @@ def generate_data_section(data: dict, target_role: str = ':iref:target:'):
     out
         A string containing the nicely formatted data.
     """
-    out = '\nData\n****\n\n' \
-          '.. parsed-code-block:: yaml\n\n'
+    out = "\nData\n****\n\n.. parsed-code-block:: yaml\n\n"
 
     for key, value in data.items():
-        if key == 'version':
+        if key == "version":
             continue
 
-        out += f'    {key}: {format_value(value)}\n'
+        out += f"    {key}: {format_value(value)}\n"
 
-    out += '    version:\n'
+    out += "    version:\n"
 
-    for version_name, version_data in data['version'].items():
+    for version_name, version_data in data["version"].items():
         link = get_link(version_name)
-        out += f'        {target_role}`{version_name}<{link}>`:\n' \
-               f'            default_model: "{version_data["default_model"]}"\n' \
-                '            models:\n'
+        out += (
+            f"        {target_role}`{version_name}<{link}>`:\n"
+            f'            default_model: "{version_data["default_model"]}"\n'
+            "            models:\n"
+        )
 
-        for model_name, model_data in version_data['models'].items():
+        for model_name, model_data in version_data["models"].items():
             if isinstance(model_data, str):
-                out += ' ' * 16 + f'{model_name}: "{model_data}"\n'
+                out += " " * 16 + f'{model_name}: "{model_data}"\n'
                 continue
 
             link = get_link(version_name, model_name)
-            out += ' ' * 16 + f'{target_role}`{model_name}<{link}>`:\n'
+            out += " " * 16 + f"{target_role}`{model_name}<{link}>`:\n"
 
             for key, value in model_data.items():
-                if key in ['parameters', 'configurations']:
+                if key in ["parameters", "configurations"]:
                     continue
 
-                out += ' ' * 20 + f'{key}: {format_value(value)}\n'
+                out += " " * 20 + f"{key}: {format_value(value)}\n"
 
-            out += ' ' * 20 + 'parameters:\n'
+            out += " " * 20 + "parameters:\n"
 
-            out += add_parameters(model_data['parameters'], 24)
+            out += add_parameters(model_data["parameters"], 24)
 
-            out += ' ' * 20 + f'configurations:'
+            out += " " * 20 + f"configurations:"
 
-            if not model_data['configurations']:
-                out += ' {}\n'
+            if not model_data["configurations"]:
+                out += " {}\n"
                 continue
 
-            out += '\n'
+            out += "\n"
 
-            for config_name, config_data in model_data['configurations'].items():
+            for config_name, config_data in model_data["configurations"].items():
                 link = get_link(version_name, model_name, config_name)
-                out += ' ' * 24 + f'{target_role}`{config_name}<{link}>`:\n'
-                out += ' ' * 28 + f'default_option: "{config_data["default_option"]}"\n'
+                out += " " * 24 + f"{target_role}`{config_name}<{link}>`:\n"
+                out += " " * 28 + f'default_option: "{config_data["default_option"]}"\n'
 
                 for option_name, option_data in config_data.items():
-                    if option_name == 'default_option':
+                    if option_name == "default_option":
                         continue
 
                     link = get_link(version_name, model_name, config_name, option_name)
-                    out += ' ' * 28 + f'{target_role}`{option_name}<{link}>`:\n'
+                    out += " " * 28 + f"{target_role}`{option_name}<{link}>`:\n"
 
                     for key, value in option_data.items():
-                        out += ' ' * 32 + f'{key}: {format_value(value)}\n'
+                        out += " " * 32 + f"{key}: {format_value(value)}\n"
 
     return out
 
@@ -237,13 +243,13 @@ def add_parameters(parameters: dict, depth: int = 4) -> str:
     out
         The string containing all the nicely formatted parameters.
     """
-    out = ''
+    out = ""
     for parameter_name, parameter_data in parameters.items():
         if isinstance(parameter_data, dict):
-            out += ' ' * depth + f'{parameter_name}:\n'
+            out += " " * depth + f"{parameter_name}:\n"
             out += add_parameters(parameter_data, depth + 4)
         else:
-            out += ' ' * depth + f'{parameter_name}: {format_value(parameter_data)}\n'
+            out += " " * depth + f"{parameter_name}: {format_value(parameter_data)}\n"
 
     return out
 
@@ -263,8 +269,8 @@ def get_link(*keys) -> str:
     link
         The formatted link.
     """
-    return '-'.join(keys) + '-data'
+    return "-".join(keys) + "-data"
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

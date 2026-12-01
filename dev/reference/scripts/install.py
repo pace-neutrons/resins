@@ -22,9 +22,7 @@ def install(source: Path, destination: Path) -> tuple[list[Path], list[Path]]:
     """
     new_files = {path.relative_to(source): path for path in data_files(source)}
     if not new_files:
-        raise FileNotFoundError(
-            f"No reference data in {source}; run `pixi run generate` first"
-        )
+        raise FileNotFoundError(f"No reference data in {source}; run `pixi run generate` first")
 
     removed = []
     for path in data_files(destination):

@@ -92,8 +92,7 @@ def generate_pychop(
     n_points = config["sampling"]["n_abins_points"]
     n_resolution_points = config["sampling"]["n_resolution_points"]
     pychop_entries = {
-        (entry["instrument"], entry["model_version"]): entry
-        for entry in config["pychop"]
+        (entry["instrument"], entry["model_version"]): entry for entry in config["pychop"]
     }
 
     sigma_rows: list[SigmaRow] = []
@@ -133,9 +132,7 @@ def generate_pychop(
         notes.update(entry_notes)
 
         abins_instruments = {
-            name: PyChopInstrument(
-                name=entry["pychop_name"], setting=config_map.get(name, name)
-            )
+            name: PyChopInstrument(name=entry["pychop_name"], setting=config_map.get(name, name))
             for name in config_specs
         }
         for case, outcome, reason in case_outcomes:
@@ -175,14 +172,11 @@ def generate_pychop(
         energy_grid="linspace(0, e_init, n_points) in meV",
         sigma="meV, Abins polynomial fit (order 4, 40 points) to PyChop resolution",
         model_versions={
-            item["instrument"]: item["model_version"]
-            for item in config["abins"]["pychop"]
+            item["instrument"]: item["model_version"] for item in config["abins"]["pychop"]
         },
         notes=dict(notes),
     )
-    return write(
-        out_dir / "abins/pychop.npz", {"cases": cases_arr, "sigma": sigma}, metadata
-    )
+    return write(out_dir / "abins/pychop.npz", {"cases": cases_arr, "sigma": sigma}, metadata)
 
 
 def generate_panther(config: dict, out_dir: Path) -> Path:
@@ -204,9 +198,7 @@ def generate_panther(config: dict, out_dir: Path) -> Path:
         energy_grid="linspace(0, e_init, n_points) in meV",
         sigma="meV",
     )
-    return write(
-        out_dir / "abins/panther.npz", {"cases": cases_arr, "sigma": sigma}, metadata
-    )
+    return write(out_dir / "abins/panther.npz", {"cases": cases_arr, "sigma": sigma}, metadata)
 
 
 def generate_tosca(config: dict, out_dir: Path) -> Path:
@@ -221,9 +213,7 @@ def generate_tosca(config: dict, out_dir: Path) -> Path:
         abins_class="abins.instruments.toscainstrument.ToscaInstrument",
         sigma="meV",
     )
-    return write(
-        out_dir / "abins/tosca.npz", {"cases": cases_arr, "sigma": sigma}, metadata
-    )
+    return write(out_dir / "abins/tosca.npz", {"cases": cases_arr, "sigma": sigma}, metadata)
 
 
 def generate_lagrange(config: dict, out_dir: Path) -> Path:

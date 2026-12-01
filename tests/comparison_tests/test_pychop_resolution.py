@@ -57,9 +57,7 @@ def test_resolution(param: tuple[PurePath, int]) -> None:
     model = get_model(ref, case_index)
 
     instrument = Instrument.from_default(ref.instrument)
-    data = instrument.get_model_data(
-        ref.model_version, chopper_package=str(case["configuration"])
-    )
+    data = instrument.get_model_data(ref.model_version, chopper_package=str(case["configuration"]))
     energy_transfers, resolution = type(model)._precompute_resolution(
         data, float(case["e_init"]), ref.frequencies(case_index)
     )

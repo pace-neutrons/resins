@@ -12,6 +12,7 @@ documentation for details about how to use them). Additionally, the model must b
 `models.MODELS` mapping (found in ``models/__init__.py``) or they won't be found from the
 `Instrument` class.
 """
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -90,6 +91,7 @@ class ModelData(ABC):
         The default values for the :term:`settings<setting>`, used when a value is not provided when
         creating the model.
     """
+
     form: str
     citation: list[str]
     defaults: dict[str, int | float]
@@ -164,6 +166,7 @@ class InstrumentModel(ABC):
         The `ModelData` subclass associated with this particular model.
     citation
     """
+
     input: ClassVar[tuple[str, ...]]
 
     data_class: ClassVar[type[ModelData]]
@@ -172,8 +175,9 @@ class InstrumentModel(ABC):
         self._citation = model_data.citation
 
     @abstractmethod
-    def get_characteristics(self, points: Float[np.ndarray, 'sample dimension']
-                            ) -> dict[str, Float[np.ndarray, 'sample']]:
+    def get_characteristics(
+        self, points: Float[np.ndarray, "sample dimension"]
+    ) -> dict[str, Float[np.ndarray, "sample"]]:
         """
         Computes the characteristics of the broadening function at each point in [w, Q] space
         provided.
@@ -195,10 +199,11 @@ class InstrumentModel(ABC):
         """
 
     @abstractmethod
-    def get_kernel(self,
-                   points: Float[np.ndarray, 'sample dimension'],
-                   *meshes: list[Float[np.ndarray, 'mesh']],
-                   ) -> Float[np.ndarray, '...']:
+    def get_kernel(
+        self,
+        points: Float[np.ndarray, "sample dimension"],
+        *meshes: list[Float[np.ndarray, "mesh"]],
+    ) -> Float[np.ndarray, "..."]:
         """
         Computes the kernel centered on zero on the provided `meshes` at each point in [w, Q] space
         (`points`) provided.
@@ -227,10 +232,11 @@ class InstrumentModel(ABC):
         """
 
     @abstractmethod
-    def get_peak(self,
-                 points: Float[np.ndarray, 'sample dimension'],
-                 *meshes: Float[np.ndarray, 'mesh'],
-                 ) -> Float[np.ndarray, '...']:
+    def get_peak(
+        self,
+        points: Float[np.ndarray, "sample dimension"],
+        *meshes: Float[np.ndarray, "mesh"],
+    ) -> Float[np.ndarray, "..."]:
         """
         Computes the broadening peak on the provided `meshes` at each point in the [w, Q] space
         (`points`) provided, centered on that point.
@@ -259,11 +265,12 @@ class InstrumentModel(ABC):
         """
 
     @abstractmethod
-    def broaden(self,
-                points: Float[np.ndarray, 'sample dimension'],
-                data: Float[np.ndarray, 'data'],
-                *meshes: Float[np.ndarray, 'mesh'],
-                ) -> Float[np.ndarray, '...']:
+    def broaden(
+        self,
+        points: Float[np.ndarray, "sample dimension"],
+        data: Float[np.ndarray, "data"],
+        *meshes: Float[np.ndarray, "mesh"],
+    ) -> Float[np.ndarray, "..."]:
         """
         Broadens the `data` on the `meshes`.
 
@@ -291,11 +298,12 @@ class InstrumentModel(ABC):
             length along each axis is the length of the corresponding mesh.
         """
 
-    def __call__(self,
-                 points: Float[np.ndarray, 'sample dimension'],
-                 data: Float[np.ndarray, 'data'],
-                 *meshes: Float[np.ndarray, 'mesh'],
-                 ) -> Float[np.ndarray, '...']:
+    def __call__(
+        self,
+        points: Float[np.ndarray, "sample dimension"],
+        data: Float[np.ndarray, "data"],
+        *meshes: Float[np.ndarray, "mesh"],
+    ) -> Float[np.ndarray, "..."]:
         """
         Broadens the `data` on the `meshes`.
 
@@ -325,7 +333,7 @@ class InstrumentModel(ABC):
         return self.broaden(points, data, *meshes)
 
     def __str__(self) -> str:
-        return f'{type(self).__name__}(citation={self.citation})'
+        return f"{type(self).__name__}(citation={self.citation})"
 
     @property
     def citation(self) -> list[str]:
@@ -339,10 +347,9 @@ class InstrumentModel(ABC):
         """
         return self._citation
 
-    def _validate_settings(self,
-                           model_data: ModelData,
-                           settings: dict[str, int | float | None]
-                           ) -> dict[str, int | float]:
+    def _validate_settings(
+        self, model_data: ModelData, settings: dict[str, int | float | None]
+    ) -> dict[str, int | float]:
         """
         Validates the user-provided `settings` against the models restrictions and fills in defaults
 
@@ -365,9 +372,11 @@ class InstrumentModel(ABC):
                 try:
                     out[name] = model_data.defaults[name]
                 except KeyError:
-                    raise InvalidInputError(f'Model "{type(self).__name__}" does not have a default'
-                                            f' value for the "{name}" setting, so one must be '
-                                            'provided by the user.') from None
+                    raise InvalidInputError(
+                        f'Model "{type(self).__name__}" does not have a default'
+                        f' value for the "{name}" setting, so one must be '
+                        "provided by the user."
+                    ) from None
                 continue
 
             try:
@@ -379,18 +388,24 @@ class InstrumentModel(ABC):
             if isinstance(restriction, list):
                 if len(restriction) == 2:
                     if not restriction[0] <= setting <= restriction[1]:
-                        raise InvalidInputError(f'The provided value for the "{name}" setting '
-                                                f'({setting}) must be within the {restriction} '
-                                                'boundaries.')
+                        raise InvalidInputError(
+                            f'The provided value for the "{name}" setting '
+                            f"({setting}) must be within the {restriction} "
+                            "boundaries."
+                        )
                 else:
                     start, stop, step = restriction
                     if setting not in range(start, stop, step):
-                        raise InvalidInputError(f'The provided value for the "{name}" setting '
-                                                f'({setting}) must be one of the following values: '
-                                                f'{list(range(*restriction))}')
+                        raise InvalidInputError(
+                            f'The provided value for the "{name}" setting '
+                            f"({setting}) must be one of the following values: "
+                            f"{list(range(*restriction))}"
+                        )
             elif setting not in restriction:
-                raise InvalidInputError(f'The provided value for the "{name}" setting ({setting}) '
-                                        f'must be one of the following values: {restriction}')
+                raise InvalidInputError(
+                    f'The provided value for the "{name}" setting ({setting}) '
+                    f"must be one of the following values: {restriction}"
+                )
 
             out[name] = setting
 

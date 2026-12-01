@@ -5,6 +5,7 @@ All classes within are exposed for reference only and should not be instantiated
 obtaining the :term:`resolution function` of an :term:`instrument`, please use the
 `resins.instrument.Instrument.get_resolution_function` method.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -41,6 +42,7 @@ class PolynomialModelData(ModelData):
     fit
         Polynomial coefficients.
     """
+
     fit: list[float]
 
 
@@ -70,7 +72,8 @@ class PolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
         The polynomial representing the resolution function.
     citation
     """
-    input = ('energy_transfer',)
+
+    input = ("energy_transfer",)
 
     data_class: ClassVar[type[PolynomialModelData]] = PolynomialModelData
 
@@ -78,8 +81,9 @@ class PolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
         super().__init__(model_data)
         self.polynomial = Polynomial(model_data.fit)
 
-    def get_characteristics(self, points: Float[np.ndarray, 'energy_transfer dimension=1']
-                            ) -> dict[str, Float[np.ndarray, 'sigma']]:
+    def get_characteristics(
+        self, points: Float[np.ndarray, "energy_transfer dimension=1"]
+    ) -> dict[str, Float[np.ndarray, "sigma"]]:
         """
         Computes the broadening width at each value of energy transfer (`points`).
 
@@ -102,10 +106,10 @@ class PolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
             points = points[:, 0]
         except IndexError as e:
             raise InvalidPointsError(
-                f'The provided array of points (shape={points.shape}) is not valid. The points '
-                f'array must be a Nx1 2D array where N is the number of energy transfers.'
+                f"The provided array of points (shape={points.shape}) is not valid. The points "
+                f"array must be a Nx1 2D array where N is the number of energy transfers."
             ) from e
-        return {'sigma': self.polynomial(points)}
+        return {"sigma": self.polynomial(points)}
 
 
 @dataclass(init=True, repr=True, frozen=True, slots=True, kw_only=True)
@@ -131,6 +135,7 @@ class FlooredPolynomialModelData(ModelData):
     minimum_sigma
         The smallest width (sigma, in meV) the model returns. Use ``0`` for no physical floor.
     """
+
     fit: list[float]
     minimum_sigma: float
 
@@ -164,7 +169,8 @@ class FlooredPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, Inst
         The smallest width (sigma, in meV) the model returns.
     citation
     """
-    input = ('energy_transfer',)
+
+    input = ("energy_transfer",)
 
     data_class: ClassVar[type[FlooredPolynomialModelData]] = FlooredPolynomialModelData
 
@@ -173,8 +179,9 @@ class FlooredPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, Inst
         self.polynomial = Polynomial(model_data.fit)
         self.minimum_sigma = model_data.minimum_sigma
 
-    def get_characteristics(self, points: Float[np.ndarray, 'energy_transfer dimension=1']
-                            ) -> dict[str, Float[np.ndarray, ' sigma']]:
+    def get_characteristics(
+        self, points: Float[np.ndarray, "energy_transfer dimension=1"]
+    ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
         Computes the broadening width at each value of energy transfer (`points`).
 
@@ -197,10 +204,10 @@ class FlooredPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, Inst
             points = points[:, 0]
         except IndexError as err:
             raise InvalidPointsError(
-                f'The provided array of points (shape={points.shape}) is not valid. The points '
-                f'array must be a Nx1 2D array where N is the number of energy transfers.'
+                f"The provided array of points (shape={points.shape}) is not valid. The points "
+                f"array must be a Nx1 2D array where N is the number of energy transfers."
             ) from err
-        return {'sigma': np.maximum(self.polynomial(points), self.minimum_sigma)}
+        return {"sigma": np.maximum(self.polynomial(points), self.minimum_sigma)}
 
 
 @dataclass(init=True, repr=True, frozen=True, slots=True, kw_only=True)
@@ -236,11 +243,12 @@ class DiscontinuousPolynomialModelData(ModelData):
         The value (in meV) to which ``sigma`` is set when the energy transfer is higher than
         `high_energy_cutoff`.
     """
+
     fit: list[float]
-    low_energy_cutoff: float = - np.inf
-    low_energy_resolution: float = 0.
+    low_energy_cutoff: float = -np.inf
+    low_energy_resolution: float = 0.0
     high_energy_cutoff: float = np.inf
-    high_energy_resolution: float = 0.
+    high_energy_resolution: float = 0.0
 
 
 class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel):
@@ -286,7 +294,8 @@ class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin
         `high_energy_cutoff`.
     citation
     """
-    input = ('energy_transfer',)
+
+    input = ("energy_transfer",)
 
     data_class: ClassVar[type[DiscontinuousPolynomialModelData]] = DiscontinuousPolynomialModelData
 
@@ -301,8 +310,9 @@ class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin
         self.high_energy_cutoff = model_data.high_energy_cutoff
         self.high_energy_resolution = model_data.high_energy_resolution
 
-    def get_characteristics(self, points: Float[np.ndarray, 'energy_transfer dimension=1']
-                            ) -> dict[str, Float[np.ndarray, 'sigma']]:
+    def get_characteristics(
+        self, points: Float[np.ndarray, "energy_transfer dimension=1"]
+    ) -> dict[str, Float[np.ndarray, "sigma"]]:
         """
         Computes the broadening width at each value of energy transfer given by `points`.
 
@@ -325,8 +335,8 @@ class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin
             points = points[:, 0]
         except IndexError as e:
             raise InvalidPointsError(
-                f'The provided array of points (shape={points.shape}) is not valid. The points '
-                f'array must be a Nx1 2D array where N is the number of energy transfers.'
+                f"The provided array of points (shape={points.shape}) is not valid. The points "
+                f"array must be a Nx1 2D array where N is the number of energy transfers."
             ) from e
 
         result = self.polynomial(points)
@@ -336,4 +346,4 @@ class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin
         result[points < self.low_energy_cutoff] = self.low_energy_resolution
         result[points > self.high_energy_cutoff] = self.high_energy_resolution
 
-        return {'sigma': result}
+        return {"sigma": result}

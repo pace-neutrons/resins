@@ -12,7 +12,7 @@ from resins.models.model_base import ModelData, InstrumentModel
 
 
 TEST_DIR = Path(__file__).parent
-FAKE_YAML = TEST_DIR / 'fake_instrument.yaml'
+FAKE_YAML = TEST_DIR / "fake_instrument.yaml"
 
 
 @dataclass(init=True, repr=True, frozen=True, slots=True)
@@ -34,11 +34,7 @@ class MockModel(InstrumentModel):
     output = 1
     data_class = MockModelData
 
-    def __init__(self,
-                 model_data: MockModelData,
-                 arg1: int,
-                 kwarg1: None = None,
-                 kwarg2: int = 0):
+    def __init__(self, model_data: MockModelData, arg1: int, kwarg1: None = None, kwarg2: int = 0):
         super().__init__(model_data)
         self.data = model_data
         self.arg1 = arg1
@@ -63,57 +59,58 @@ class MockModel(InstrumentModel):
 
 @pytest.fixture
 def mock_models():
-    return {'mock': MockModel}
+    return {"mock": MockModel}
 
 
-@pytest.fixture(scope='module')
+@pytest.fixture(scope="module")
 def data():
-    with open(FAKE_YAML, 'r') as f:
+    with open(FAKE_YAML, "r") as f:
         data = yaml.safe_load(f)
 
     return data
 
 
-@pytest.fixture(scope='module')
+@pytest.fixture(scope="module")
 def instrument(data):
     return i.Instrument(
-        data['name'],
-        'VERSION1',
-        data['version']['VERSION1']['models'],
-        data['version']['VERSION1']['default_model']
+        data["name"],
+        "VERSION1",
+        data["version"]["VERSION1"]["models"],
+        data["version"]["VERSION1"]["default_model"],
     )
 
 
 @pytest.fixture
 def version1_mock_v3_data_default(data):
-    model = data['version']['VERSION1']['models']['mock_v3']
+    model = data["version"]["VERSION1"]["models"]["mock_v3"]
     return MockModelData(
-        form=model['form'],
-        citation=model['citation'],
-        **model['parameters'],
-        **model['configurations']['config1']['A'],
-        **model['configurations']['config2']['X'],
+        form=model["form"],
+        citation=model["citation"],
+        **model["parameters"],
+        **model["configurations"]["config1"]["A"],
+        **model["configurations"]["config2"]["X"],
     )
 
 
 @pytest.fixture
 def version1_mock_v3_data_nondefault(data):
-    model = data['version']['VERSION1']['models']['mock_v3']
+    model = data["version"]["VERSION1"]["models"]["mock_v3"]
     return MockModelData(
-        form=model['form'],
-        citation=model['citation'],
-        **model['parameters'],
-        **model['configurations']['config1']['C'],
-        **model['configurations']['config2']['Y'],
+        form=model["form"],
+        citation=model["citation"],
+        **model["parameters"],
+        **model["configurations"]["config1"]["C"],
+        **model["configurations"]["config2"]["Y"],
     )
 
-@pytest.fixture(scope='module')
+
+@pytest.fixture(scope="module")
 def test_instrument(data):
     return i.Instrument(
-        data['name'],
-        'TEST',
-        data['version']['TEST']['models'],
-        data['version']['TEST']['default_model']
+        data["name"],
+        "TEST",
+        data["version"]["TEST"]["models"],
+        data["version"]["TEST"]["default_model"],
     )
 
 
@@ -123,7 +120,7 @@ def patch_importlib_files(mocker):
 
     This is used to replace resins.instrument_data with test data
     """
-    mocker.patch('importlib.resources.files', lambda _: Path(TEST_DIR))
+    mocker.patch("importlib.resources.files", lambda _: Path(TEST_DIR))
 
 
 @pytest.fixture
@@ -131,80 +128,81 @@ def patch_instrument_map(mocker):
     """Replace main INSTRUMENT_MAP with test examples"""
 
     instrument_map = {
-        'TEST': ('fake_instrument.yaml', None),
-        'ALIAS': ('fake_instrument.yaml', 'VERSION1'),
+        "TEST": ("fake_instrument.yaml", None),
+        "ALIAS": ("fake_instrument.yaml", "VERSION1"),
     }
-    mocker.patch('resins.instrument.INSTRUMENT_MAP', instrument_map)
+    mocker.patch("resins.instrument.INSTRUMENT_MAP", instrument_map)
 
 
 def test_available_instruments(patch_instrument_map):
-    assert i.Instrument.available_instruments() == ['TEST', 'ALIAS']
+    assert i.Instrument.available_instruments() == ["TEST", "ALIAS"]
 
 
 def test_private_available_versions(patch_instrument_map, patch_importlib_files):
     actual_versions, actual_default = i.Instrument._available_versions(FAKE_YAML)
 
-    assert actual_default == 'TEST'
-    assert actual_versions == ['VERSION1', 'TEST']
+    assert actual_default == "TEST"
+    assert actual_versions == ["VERSION1", "TEST"]
 
 
 def test_available_versions(patch_instrument_map, patch_importlib_files):
-    actual_versions, actual_default = i.Instrument.available_versions('TEST')
+    actual_versions, actual_default = i.Instrument.available_versions("TEST")
 
-    assert actual_default == 'TEST'
-    assert actual_versions == ['VERSION1', 'TEST']
+    assert actual_default == "TEST"
+    assert actual_versions == ["VERSION1", "TEST"]
 
 
 def test_available_versions_alias(patch_instrument_map, patch_importlib_files):
-    actual_versions, actual_default = i.Instrument.available_versions('ALIAS')
+    actual_versions, actual_default = i.Instrument.available_versions("ALIAS")
 
-    assert actual_default == 'VERSION1'
-    assert actual_versions == ['VERSION1', 'TEST']
+    assert actual_default == "VERSION1"
+    assert actual_versions == ["VERSION1", "TEST"]
 
 
 def test_from_file(data):
-    instrument = i.Instrument.from_file(FAKE_YAML, 'VERSION1')
+    instrument = i.Instrument.from_file(FAKE_YAML, "VERSION1")
 
     assert isinstance(instrument, i.Instrument)
-    assert instrument.name == 'TEST'
-    assert instrument.version == 'VERSION1'
-    assert instrument._models == data['version']['VERSION1']['models']
+    assert instrument.name == "TEST"
+    assert instrument.version == "VERSION1"
+    assert instrument._models == data["version"]["VERSION1"]["models"]
 
 
 def test_from_file_default_version(data):
     instrument = i.Instrument.from_file(FAKE_YAML)
 
     assert isinstance(instrument, i.Instrument)
-    assert instrument.name == 'TEST'
-    assert instrument.version == 'TEST'
-    assert instrument._models == data['version']['TEST']['models']
+    assert instrument.name == "TEST"
+    assert instrument.version == "TEST"
+    assert instrument._models == data["version"]["TEST"]["models"]
 
 
 def test_from_file_invalid_version():
     with pytest.raises(i.InvalidVersionError):
-        i.Instrument.from_file(FAKE_YAML, 'INVALID_VERSION')
+        i.Instrument.from_file(FAKE_YAML, "INVALID_VERSION")
 
 
 def test_from_default(data, patch_instrument_map, patch_importlib_files):
-    instrument = i.Instrument.from_default('TEST', 'VERSION1')
+    instrument = i.Instrument.from_default("TEST", "VERSION1")
 
     assert isinstance(instrument, i.Instrument)
-    assert instrument.name == 'TEST'
-    assert instrument.version == 'VERSION1'
-    assert instrument._models == data['version']['VERSION1']['models']
+    assert instrument.name == "TEST"
+    assert instrument.version == "VERSION1"
+    assert instrument._models == data["version"]["VERSION1"]["models"]
 
 
 def test_from_default_default(data, patch_instrument_map, patch_importlib_files):
-    instrument = i.Instrument.from_default('TEST')
+    instrument = i.Instrument.from_default("TEST")
 
     assert isinstance(instrument, i.Instrument)
-    assert instrument.name == 'TEST'
-    assert instrument.version == 'TEST'
-    assert instrument._models == data['version']['TEST']['models']
+    assert instrument.name == "TEST"
+    assert instrument.version == "TEST"
+    assert instrument._models == data["version"]["TEST"]["models"]
 
 
-@pytest.mark.parametrize("name,expected_path,implied_ver",
-                         [('TEST', FAKE_YAML, None), ('ALIAS', FAKE_YAML, 'VERSION1')])
+@pytest.mark.parametrize(
+    "name,expected_path,implied_ver", [("TEST", FAKE_YAML, None), ("ALIAS", FAKE_YAML, "VERSION1")]
+)
 def test_get_file(name, expected_path, implied_ver, patch_instrument_map, patch_importlib_files):
     actual_path, actual_version = i.Instrument._get_file(name)
 
@@ -214,20 +212,20 @@ def test_get_file(name, expected_path, implied_ver, patch_instrument_map, patch_
 
 def test_get_file_invalid(patch_instrument_map, patch_importlib_files):
     with pytest.raises(i.InvalidInstrumentError):
-        i.Instrument._get_file('INVALID_INSTRUMENT')
+        i.Instrument._get_file("INVALID_INSTRUMENT")
 
 
 def test_get_model_data(instrument, version1_mock_v3_data_nondefault, mock_models, mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
-    actual_model = instrument.get_model_data(model_name='mock_v3', config1='C', config2='Y')
+    actual_model = instrument.get_model_data(model_name="mock_v3", config1="C", config2="Y")
 
     assert isinstance(actual_model, MockModelData)
     assert actual_model == version1_mock_v3_data_nondefault
 
 
 def test_get_model_data_default(instrument, version1_mock_v3_data_default, mock_models, mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     actual_model = instrument.get_model_data()
 
@@ -235,41 +233,40 @@ def test_get_model_data_default(instrument, version1_mock_v3_data_default, mock_
     assert actual_model == version1_mock_v3_data_default
 
 
-def test_get_model_data_invalid_type_no_error(instrument,
-                                              version1_mock_v3_data_nondefault,
-                                              mock_models,
-                                              mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+def test_get_model_data_invalid_type_no_error(
+    instrument, version1_mock_v3_data_nondefault, mock_models, mocker
+):
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     # mock_v1 has param1 with invalid type
-    actual_model = instrument.get_model_data(model_name='mock_v1', config1='C', config2='Y')
+    actual_model = instrument.get_model_data(model_name="mock_v1", config1="C", config2="Y")
 
     assert isinstance(actual_model, MockModelData)
 
 
 def test_resolve_model(instrument, data):
-    actual_model, actual_name = instrument._resolve_model('mock')
+    actual_model, actual_name = instrument._resolve_model("mock")
 
-    assert actual_model == data['version']['VERSION1']['models']['mock_v3']
-    assert actual_name == 'mock_v3'
+    assert actual_model == data["version"]["VERSION1"]["models"]["mock_v3"]
+    assert actual_name == "mock_v3"
 
 
 def test_resolve_model_invalid_model(instrument):
     with pytest.raises(i.InvalidModelError):
-        instrument._resolve_model('INVALID_MODEL')
+        instrument._resolve_model("INVALID_MODEL")
 
 
 def test_resolve_model_invalid_alias(test_instrument):
     with pytest.raises(i.InvalidModelError):
-        test_instrument._resolve_model('mock')
+        test_instrument._resolve_model("mock")
 
 
 def test_get_resolution_function(instrument, version1_mock_v3_data_nondefault, mock_models, mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     arg1, kwarg2 = True, 42
     actual = instrument.get_resolution_function(
-        'mock_v3', config1='C', config2='Y', arg1=arg1, kwarg2=kwarg2
+        "mock_v3", config1="C", config2="Y", arg1=arg1, kwarg2=kwarg2
     )
 
     assert isinstance(actual, MockModel)
@@ -279,76 +276,79 @@ def test_get_resolution_function(instrument, version1_mock_v3_data_nondefault, m
     assert actual.kwarg2 == kwarg2
 
 
-@pytest.mark.parametrize("kwargs,expected",
-                         [({'config3': 'A'}, i.UnknownModelArgumentError),
-                          ({'config1': 'Z'}, i.InvalidConfigurationError),
-                          ({'config1': 'default_option'}, i.InvalidConfigurationError),
-                          ({'arg2': 1}, i.UnknownModelArgumentError)],
-                         ids=['unknown_configuration', 'invalid_option',
-                              'reserved_option', 'unknown_setting'])
-def test_get_resolution_function_invalid_kwargs(instrument, mock_models, mocker,
-                                                kwargs, expected):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+@pytest.mark.parametrize(
+    "kwargs,expected",
+    [
+        ({"config3": "A"}, i.UnknownModelArgumentError),
+        ({"config1": "Z"}, i.InvalidConfigurationError),
+        ({"config1": "default_option"}, i.InvalidConfigurationError),
+        ({"arg2": 1}, i.UnknownModelArgumentError),
+    ],
+    ids=["unknown_configuration", "invalid_option", "reserved_option", "unknown_setting"],
+)
+def test_get_resolution_function_invalid_kwargs(instrument, mock_models, mocker, kwargs, expected):
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     with pytest.raises(expected):
-        instrument.get_resolution_function('mock_v3', arg1=1, **kwargs)
+        instrument.get_resolution_function("mock_v3", arg1=1, **kwargs)
 
 
-@pytest.mark.parametrize("extra_kwargs,expected_names,expected_agreement",
-                         [({'bogus': 2}, '"bogus"',
-                           'is not a configuration or setting'),
-                          ({'zeta': 2, 'alpha': 3}, '"alpha", "zeta"',
-                           'are not configurations or settings')],
-                         ids=['single', 'multiple_sorted'])
-def test_unknown_model_argument_error_names(instrument, mock_models, mocker,
-                                            extra_kwargs, expected_names,
-                                            expected_agreement):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+@pytest.mark.parametrize(
+    "extra_kwargs,expected_names,expected_agreement",
+    [
+        ({"bogus": 2}, '"bogus"', "is not a configuration or setting"),
+        ({"zeta": 2, "alpha": 3}, '"alpha", "zeta"', "are not configurations or settings"),
+    ],
+    ids=["single", "multiple_sorted"],
+)
+def test_unknown_model_argument_error_names(
+    instrument, mock_models, mocker, extra_kwargs, expected_names, expected_agreement
+):
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     with pytest.raises(i.UnknownModelArgumentError) as exc:
-        instrument.get_resolution_function('mock_v3', arg1=1, **extra_kwargs)
+        instrument.get_resolution_function("mock_v3", arg1=1, **extra_kwargs)
 
     message = str(exc.value)
 
-    assert f'{expected_names} {expected_agreement}' in message
+    assert f"{expected_names} {expected_agreement}" in message
 
 
-def test_unknown_model_argument_error_multiple_names_are_sorted(instrument, mock_models,
-                                                                mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+def test_unknown_model_argument_error_multiple_names_are_sorted(instrument, mock_models, mocker):
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     with pytest.raises(i.UnknownModelArgumentError) as exc:
         # Deliberately unsorted insertion order: the message must not depend on it.
-        instrument.get_resolution_function('mock_v3', arg1=1, zeta=2, alpha=3, mu=4)
+        instrument.get_resolution_function("mock_v3", arg1=1, zeta=2, alpha=3, mu=4)
 
     message = str(exc.value)
 
     assert message.index('"alpha"') < message.index('"mu"') < message.index('"zeta"')
 
 
-def test_unknown_model_argument_error_lists_accepted_arguments(instrument, mock_models,
-                                                               mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+def test_unknown_model_argument_error_lists_accepted_arguments(instrument, mock_models, mocker):
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     with pytest.raises(i.UnknownModelArgumentError) as exc:
-        instrument.get_resolution_function('mock_v3', arg1=1, bogus=2)
+        instrument.get_resolution_function("mock_v3", arg1=1, bogus=2)
 
     message = str(exc.value)
 
-    assert 'This model accepts the following keyword arguments: ' in message
-    assert 'arg1' in message
-    assert 'kwarg1' in message
-    assert 'kwarg2' in message
+    assert "This model accepts the following keyword arguments: " in message
+    assert "arg1" in message
+    assert "kwarg1" in message
+    assert "kwarg2" in message
     # The placeholder must have been interpolated, not left in the message.
-    assert '{accepted}' not in message
-    assert 'model_name' not in message
-    assert 'accepts no keyword arguments' not in message
+    assert "{accepted}" not in message
+    assert "model_name" not in message
+    assert "accepts no keyword arguments" not in message
 
 
 def test_unknown_model_argument_error_no_settings(instrument):
     """A model with no settings must not produce a dangling colon."""
     signature = inspect.Signature(
-        [inspect.Parameter('model_name', inspect.Parameter.POSITIONAL_OR_KEYWORD)])
+        [inspect.Parameter("model_name", inspect.Parameter.POSITIONAL_OR_KEYWORD)]
+    )
 
     class SettingsFreeInstrument:
         name = instrument.name
@@ -358,61 +358,66 @@ def test_unknown_model_argument_error_no_settings(instrument):
         def get_model_signature(model_name):
             return signature
 
-    error = i.UnknownModelArgumentError({'bogus'}, 'mock_v3', SettingsFreeInstrument())
+    error = i.UnknownModelArgumentError({"bogus"}, "mock_v3", SettingsFreeInstrument())
 
     message = str(error)
 
-    assert 'This model accepts no keyword arguments.' in message
-    assert 'accepts the following keyword arguments' not in message
-    assert 'arguments: .' not in message
+    assert "This model accepts no keyword arguments." in message
+    assert "accepts the following keyword arguments" not in message
+    assert "arguments: ." not in message
 
 
 def test_unknown_model_argument_error_no_settings_real_model():
     """VISION's only model takes no settings, so this is the user-facing message."""
-    vision = i.Instrument.from_default('VISION')
+    vision = i.Instrument.from_default("VISION")
 
     with pytest.raises(i.UnknownModelArgumentError) as exc:
         vision.get_resolution_function(bogus=1)
 
     message = str(exc.value)
 
-    assert 'This model accepts no keyword arguments.' in message
-    assert 'arguments: .' not in message
+    assert "This model accepts no keyword arguments." in message
+    assert "arguments: ." not in message
 
 
 def test_unknown_model_argument_error_empty_names(instrument):
-    with pytest.raises(ValueError, match='should not be raised with empty'):
-        i.UnknownModelArgumentError(set(), 'mock_v3', instrument)
+    with pytest.raises(ValueError, match="should not be raised with empty"):
+        i.UnknownModelArgumentError(set(), "mock_v3", instrument)
 
 
 def test_unknown_model_argument_error_rejects_bare_str(instrument):
-    with pytest.raises(TypeError, match='should be a collection object'):
-        i.UnknownModelArgumentError('bogus', 'mock_v3', instrument)
+    with pytest.raises(TypeError, match="should be a collection object"):
+        i.UnknownModelArgumentError("bogus", "mock_v3", instrument)
 
 
 def test_get_model_data_unknown_configuration(instrument, mock_models, mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     with pytest.raises(i.InvalidConfigurationError):
-        instrument.get_model_data(model_name='mock_v3', config3='A')
+        instrument.get_model_data(model_name="mock_v3", config3="A")
 
 
 def test_get_resolution_function_invalid_function(instrument, mock_models, mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
     with pytest.raises(KeyError):
-        instrument.get_resolution_function('mock_v2')
+        instrument.get_resolution_function("mock_v2")
 
 
 def test_get_model_signature(instrument, mock_models, mocker):
-    mocker.patch('resins.instrument.MODELS', mock_models)
+    mocker.patch("resins.instrument.MODELS", mock_models)
 
-    expected_names = ['model_name', 'config1', 'config2', 'arg1', 'kwarg1', 'kwarg2']
-    expected_annotations = [typing.Optional[str], typing.Literal['A', 'B', 'C'],
-                            typing.Literal['X', 'Y'], int, None,
-                            typing.Annotated[int, 'restriction=[0]']]
-    expected_defaults = ['mock_v3', 'A', 'X', inspect.Signature.empty, None, 0]
-    actual = instrument.get_model_signature('mock_v3')
+    expected_names = ["model_name", "config1", "config2", "arg1", "kwarg1", "kwarg2"]
+    expected_annotations = [
+        typing.Optional[str],
+        typing.Literal["A", "B", "C"],
+        typing.Literal["X", "Y"],
+        int,
+        None,
+        typing.Annotated[int, "restriction=[0]"],
+    ]
+    expected_defaults = ["mock_v3", "A", "X", inspect.Signature.empty, None, 0]
+    actual = instrument.get_model_signature("mock_v3")
 
     assert isinstance(actual, inspect.Signature)
     assert actual.return_annotation == MockModel
@@ -424,17 +429,16 @@ def test_get_model_signature(instrument, mock_models, mocker):
 
 
 def test_available_models(instrument):
-    assert instrument.available_models == ['mock', 'empty']
-
+    assert instrument.available_models == ["mock", "empty"]
 
 
 def test_all_available_models(instrument):
-    expected = ['mock', 'mock_v1', 'mock_v2', 'mock_v3', 'empty', 'empty_v1']
+    expected = ["mock", "mock_v1", "mock_v2", "mock_v3", "empty", "empty_v1"]
     assert instrument.all_available_models == expected
 
 
 def test_available_unique_models(instrument):
-    assert instrument.available_unique_models == ['mock_v1', 'mock_v2', 'mock_v3', 'empty_v1']
+    assert instrument.available_unique_models == ["mock_v1", "mock_v2", "mock_v3", "empty_v1"]
 
 
 def test_format_available_models_and_configurations(instrument):
@@ -499,25 +503,25 @@ def test_format_available_models_options(instrument):
 
 
 def test_possible_configurations_for_model(instrument):
-    assert instrument.possible_configurations_for_model('mock_v3') == ['config1', 'config2']
+    assert instrument.possible_configurations_for_model("mock_v3") == ["config1", "config2"]
 
 
 def test_possible_options_for_model(instrument):
-    expected = {'config1': ['A', 'B', 'C'], 'config2': ['X', 'Y']}
+    expected = {"config1": ["A", "B", "C"], "config2": ["X", "Y"]}
 
-    assert instrument.possible_options_for_model('mock_v3') == expected
+    assert instrument.possible_options_for_model("mock_v3") == expected
 
 
 def test_possible_options_for_model_and_configuration(instrument):
-    actual = instrument.possible_options_for_model_and_configuration('mock_v3', 'config1')
-    assert actual == ['A', 'B', 'C']
+    actual = instrument.possible_options_for_model_and_configuration("mock_v3", "config1")
+    assert actual == ["A", "B", "C"]
 
 
 def test_get_options(data):
-    data = data['version']['VERSION1']['models']['mock_v3']['configurations']['config1']
+    data = data["version"]["VERSION1"]["models"]["mock_v3"]["configurations"]["config1"]
 
-    assert i.Instrument._get_options(data) == ['A', 'B', 'C']
+    assert i.Instrument._get_options(data) == ["A", "B", "C"]
 
 
 def test_default_option_for_configuration(instrument):
-    assert instrument.default_option_for_configuration('mock_v3', 'config1') == 'A'
+    assert instrument.default_option_for_configuration("mock_v3", "config1") == "A"
