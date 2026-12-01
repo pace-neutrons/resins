@@ -24,28 +24,34 @@ def validate_top_level(data: dict, header: str) -> None:
     header
         The header to prepend to error messages - should include the file name.
     """
-    if 'name' not in data:
+    if "name" not in data:
         raise ValidationError(f'{header}: the "name" key is missing.')
-    elif not isinstance(data['name'], str):
+    elif not isinstance(data["name"], str):
         raise ValidationError(f'{header}: the "name" must be a str (is a {type(data["name"])})')
 
-    if 'version' not in data:
+    if "version" not in data:
         raise ValidationError(f'{header}: the "version" key is missing.')
-    elif not isinstance(data['version'], dict):
-        raise ValidationError(f'{header}: the "version" must be a (YAML) dict (is a '
-                              f'{type(data["version"])})')
+    elif not isinstance(data["version"], dict):
+        raise ValidationError(
+            f'{header}: the "version" must be a (YAML) dict (is a {type(data["version"])})'
+        )
 
-    if 'default_version' not in data:
+    if "default_version" not in data:
         raise ValidationError(f'{header}: the "default_version" key is missing.')
-    elif not isinstance(data['default_version'], str):
-        raise ValidationError(f'{header}: the "default_version" must be a str (is a '
-                              + str(type(data['default_version'])) + ')')
-    elif data['default_version'] not in data['version']:
-        raise ValidationError(f'{header}: the "default_version" must correspond to one of the '
-                              f'specified versions. I.e. "{data["default_version"]}" not in '
-                              f'{list(data["version"].keys())}')
+    elif not isinstance(data["default_version"], str):
+        raise ValidationError(
+            f'{header}: the "default_version" must be a str (is a '
+            + str(type(data["default_version"]))
+            + ")"
+        )
+    elif data["default_version"] not in data["version"]:
+        raise ValidationError(
+            f'{header}: the "default_version" must correspond to one of the '
+            f'specified versions. I.e. "{data["default_version"]}" not in '
+            f"{list(data['version'].keys())}"
+        )
 
-    validate_version_dict(data['version'], header)
+    validate_version_dict(data["version"], header)
 
 
 def validate_version_dict(version_dict: dict, header: str) -> None:
@@ -60,12 +66,12 @@ def validate_version_dict(version_dict: dict, header: str) -> None:
         The header to prepend to error messages.
     """
     if not version_dict:
-        raise ValidationError(f'{header}: No versions provided (dictionary is empty)')
+        raise ValidationError(f"{header}: No versions provided (dictionary is empty)")
 
     for version in version_dict.values():
         header = f'{header}: version "{version}": '
         if not isinstance(version, dict):
-            raise ValidationError(f'{header}must be a (YAML) dict (is a {type(version)})')
+            raise ValidationError(f"{header}must be a (YAML) dict (is a {type(version)})")
 
         validate_version(version, header)
 
@@ -83,12 +89,12 @@ def validate_version(version: dict, header: str) -> None:
     header
         The header to prepend to error messages.
     """
-    if 'models' not in version:
+    if "models" not in version:
         raise ValidationError(f'{header}the "models" key is missing.')
-    elif not isinstance(version['models'], dict):
+    elif not isinstance(version["models"], dict):
         raise ValidationError(f'{header}the "models" must be a str (is a {type(version["name"])})')
 
-    validate_models_dict(version['models'], header)
+    validate_models_dict(version["models"], header)
 
 
 def validate_models_dict(models_dict: dict, header: str) -> None:
@@ -103,11 +109,11 @@ def validate_models_dict(models_dict: dict, header: str) -> None:
         The header to prepend to error messages.
     """
     if not models_dict:
-        raise ValidationError(f'{header}No models provided (dictionary is empty)')
+        raise ValidationError(f"{header}No models provided (dictionary is empty)")
 
     for model_name, model_value in models_dict.items():
         header = f'{header}: model "{model_name}": '
-        split = model_name.split('_')
+        split = model_name.split("_")
 
         if isinstance(model_value, str):
             if len(split) > 1:
@@ -117,42 +123,56 @@ def validate_models_dict(models_dict: dict, header: str) -> None:
                     result = None
 
                 if result is not None:
-                    if split[-1][0] == 'v':
-                        raise ValidationError(f'{header} the name of a model that points to a '
-                                              f'concrete (versioned) model must not have a version '
-                                              f'in its name, i.e. be without e.g. "_v1".')
+                    if split[-1][0] == "v":
+                        raise ValidationError(
+                            f"{header} the name of a model that points to a "
+                            f"concrete (versioned) model must not have a version "
+                            f'in its name, i.e. be without e.g. "_v1".'
+                        )
                     else:
-                        warnings.warn(f'{header} the name of a model that points to a concrete '
-                                      f'(versioned) model should not normally end with an _integer',
-                                      Warning)
+                        warnings.warn(
+                            f"{header} the name of a model that points to a concrete "
+                            f"(versioned) model should not normally end with an _integer",
+                            Warning,
+                        )
 
             if model_value not in models_dict:
-                raise ValidationError(f'{header} does not point to a specified model. I.e. '
-                                      f'"{model_value}" not in {list(models_dict.keys())}')
+                raise ValidationError(
+                    f"{header} does not point to a specified model. I.e. "
+                    f'"{model_value}" not in {list(models_dict.keys())}'
+                )
             elif not isinstance(models_dict[model_value], dict):
-                raise ValidationError(f'{header} must point to a versioned, fully specified model. '
-                                      f'I.e. "{model_value}" is not a (YAML) dict.')
+                raise ValidationError(
+                    f"{header} must point to a versioned, fully specified model. "
+                    f'I.e. "{model_value}" is not a (YAML) dict.'
+                )
 
         elif isinstance(model_value, dict):
             if len(split) < 2:
-                raise ValidationError(f'{header} a versioned model must end in a version number '
-                                      f'(e.g. "_v1")')
+                raise ValidationError(
+                    f'{header} a versioned model must end in a version number (e.g. "_v1")'
+                )
 
-            if split[-1][0] != 'v':
-                raise ValidationError(f'{header}: "v" missing - a versioned model must end in a '
-                                      f'version number (e.g. "_v1")')
+            if split[-1][0] != "v":
+                raise ValidationError(
+                    f'{header}: "v" missing - a versioned model must end in a '
+                    f'version number (e.g. "_v1")'
+                )
 
             try:
                 int(split[-1][1:])
             except ValueError:
-                raise ValidationError(f'{header} does not end in an integer - a versioned model '
-                                      f'must end in a version number (e.g. "_v1") where the number '
-                                      f'is an integer.')
+                raise ValidationError(
+                    f"{header} does not end in an integer - a versioned model "
+                    f'must end in a version number (e.g. "_v1") where the number '
+                    f"is an integer."
+                )
 
             validate_model(model_value, header)
         else:
-            raise ValidationError(f'{header}a model must be either a str or a (YAML) dict (is a '
-                                  f'{type(model_value)})')
+            raise ValidationError(
+                f"{header}a model must be either a str or a (YAML) dict (is a {type(model_value)})"
+            )
 
 
 def validate_model(model: dict, header: str) -> None:
@@ -168,36 +188,41 @@ def validate_model(model: dict, header: str) -> None:
     header
         The header to prepend to error messages.
     """
-    if 'form' not in model:
+    if "form" not in model:
         raise ValidationError(f'{header}the "form" key is missing.')
-    elif not isinstance(model['form'], str):
-        raise ValidationError(f'{header}the "form" must be a str (is a '
-                              f'{type(model["form"])})')
+    elif not isinstance(model["form"], str):
+        raise ValidationError(f'{header}the "form" must be a str (is a {type(model["form"])})')
 
-    if 'citation' not in model:
+    if "citation" not in model:
         raise ValidationError(f'{header}the "citation" key is missing.')
-    elif not isinstance(model['citation'], list):
-        raise ValidationError(f'{header}the "citation" must be a list of str (is a '
-                              f'{type(model["citation"])})')
+    elif not isinstance(model["citation"], list):
+        raise ValidationError(
+            f'{header}the "citation" must be a list of str (is a {type(model["citation"])})'
+        )
     else:
-        for value in model['citation']:
+        for value in model["citation"]:
             if not isinstance(value, str):
-                raise ValidationError(f'{header}the "citation" must be a list of str (entry '
-                                      f'"{value}" is a {type(model["citation"])})')
+                raise ValidationError(
+                    f'{header}the "citation" must be a list of str (entry '
+                    f'"{value}" is a {type(model["citation"])})'
+                )
 
-    if 'parameters' not in model:
+    if "parameters" not in model:
         raise ValidationError(f'{header}the "parameters" key is missing.')
-    elif not isinstance(model['parameters'], dict):
-        raise ValidationError(f'{header}the "parameters" must be a (YAML) dict (is a '
-                              f'{type(model["parameters"])})')
+    elif not isinstance(model["parameters"], dict):
+        raise ValidationError(
+            f'{header}the "parameters" must be a (YAML) dict (is a {type(model["parameters"])})'
+        )
 
-    if 'configurations' not in model:
+    if "configurations" not in model:
         raise ValidationError(f'{header}the "configurations" key is missing.')
-    elif not isinstance(model['configurations'], dict):
-        raise ValidationError(f'{header}the "configurations" must be a (YAML) dict (is a '
-                              f'{type(model["configurations"])})')
+    elif not isinstance(model["configurations"], dict):
+        raise ValidationError(
+            f'{header}the "configurations" must be a (YAML) dict (is a '
+            f"{type(model['configurations'])})"
+        )
 
-    validate_configurations_dict(model['configurations'], header)
+    validate_configurations_dict(model["configurations"], header)
 
 
 def validate_configurations_dict(configurations_dict: dict, header: str) -> None:
@@ -219,7 +244,7 @@ def validate_configurations_dict(configurations_dict: dict, header: str) -> None
         header = f'{header}: configuration "{config}": '
 
         if not isinstance(config, dict):
-            raise ValidationError(f'{header}must be a (YAML) dict (is a {type(config)})')
+            raise ValidationError(f"{header}must be a (YAML) dict (is a {type(config)})")
 
         validate_configuration(config, header)
 
@@ -237,21 +262,25 @@ def validate_configuration(configuration: dict, header: str) -> None:
     header
         The header to prepend to the error messages.
     """
-    if 'default_option' not in configuration:
+    if "default_option" not in configuration:
         raise ValidationError(f'{header}the "default_option" key is missing.')
-    elif not isinstance(configuration['default_option'], str):
-        raise ValidationError(f'{header}the "default_option" must be a str (is a '
-                              f'{type(configuration["default_option"])})')
-    elif configuration['default_option'] not in configuration:
-        raise ValidationError(f'{header}the "default_option" must correspond to one of the provided'
-                              f' options. I.e. "{configuration["default_option"]}" not in '
-                              f'{list(configuration.keys())}')
+    elif not isinstance(configuration["default_option"], str):
+        raise ValidationError(
+            f'{header}the "default_option" must be a str (is a '
+            f"{type(configuration['default_option'])})"
+        )
+    elif configuration["default_option"] not in configuration:
+        raise ValidationError(
+            f'{header}the "default_option" must correspond to one of the provided'
+            f' options. I.e. "{configuration["default_option"]}" not in '
+            f"{list(configuration.keys())}"
+        )
 
     if len(configuration.keys()) < 2:
-        raise ValidationError(f'{header}must have at least one option.')
+        raise ValidationError(f"{header}must have at least one option.")
 
     for name, option in configuration.items():
-        if name == 'default_option':
+        if name == "default_option":
             continue
 
         if not isinstance(option, dict):
@@ -268,21 +297,20 @@ def validate_with_resins(data: dict) -> None:
     data
         The dictionary from a YAML data file containing all the data.
     """
-    all_versions = data['version']
-    name = data['name']
+    all_versions = data["version"]
+    name = data["name"]
 
     for version, version_data in all_versions.items():
         instrument = Instrument(
-            name,
-            version,
-            version_data['models'],
-            version_data['default_model']
+            name, version, version_data["models"], version_data["default_model"]
         )
 
         for model in instrument.available_models:
             configs = instrument.possible_configurations_for_model(model)
-            options = [instrument.possible_options_for_model_and_configuration(model, config)
-                       for config in configs]
+            options = [
+                instrument.possible_options_for_model_and_configuration(model, config)
+                for config in configs
+            ]
 
             for combination in product(*options):
                 kwargs = {config: option for config, option in zip(configs, combination)}
@@ -300,20 +328,19 @@ def validate_with_resins(data: dict) -> None:
                     raise ValidationError(
                         f'Could not run get_resolution_function for instrument "{name}", version '
                         f'"{version}", model "{model}", and options "{kwargs}" (and the remaining '
-                        f'values DEFAULT) because of '
+                        f"values DEFAULT) because of "
                     ) from e
 
 
 def _default_paths():
     """Get instrument data yaml files from this package"""
-    data_dir = Path(__file__).parent.parent / 'src/resins/instrument_data'
-    return list(data_dir.glob('*.yaml'))
+    data_dir = Path(__file__).parent.parent / "src/resins/instrument_data"
+    return list(data_dir.glob("*.yaml"))
 
 
-def main(paths: list[Path],
-         logger: logging.Logger,
-         skip_yaml: bool = False,
-         skip_resins: bool = False) -> None:
+def main(
+    paths: list[Path], logger: logging.Logger, skip_yaml: bool = False, skip_resins: bool = False
+) -> None:
     """
     Validates (all) the file(s) found at `path`.
 
@@ -331,7 +358,7 @@ def main(paths: list[Path],
     for path in paths:
         logger.info(path)
 
-        with open(path, 'r') as fd:
+        with open(path, "r") as fd:
             data = yaml.safe_load(fd)
 
         if not skip_yaml:
@@ -341,16 +368,22 @@ def main(paths: list[Path],
             validate_with_resins(data)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
-    parser.add_argument('paths', nargs='*', default=None, type=Path,
-                        help='YAML data file(s) to validate.')
-    parser.add_argument('-dy', '--disable-yaml', action='store_true',
-                        help='Disables YAML data validation by dedicated validator')
-    parser.add_argument('-dr', '--disable-resins', action='store_true',
-                        help='Disables file validation by ResINS')
-    parser.add_argument('-l', '--log-level', default='INFO', type=str)
+    parser.add_argument(
+        "paths", nargs="*", default=None, type=Path, help="YAML data file(s) to validate."
+    )
+    parser.add_argument(
+        "-dy",
+        "--disable-yaml",
+        action="store_true",
+        help="Disables YAML data validation by dedicated validator",
+    )
+    parser.add_argument(
+        "-dr", "--disable-resins", action="store_true", help="Disables file validation by ResINS"
+    )
+    parser.add_argument("-l", "--log-level", default="INFO", type=str)
 
     args = parser.parse_args()
 

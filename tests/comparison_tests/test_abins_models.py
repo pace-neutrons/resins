@@ -70,9 +70,7 @@ def test_pychop_against_abins(param: tuple[PurePath, int]) -> None:
 def test_panther_against_abins(param: tuple[PurePath, int]) -> None:
     ref, case_index = resolve(param)
     e_init = float(ref.cases[case_index]["e_init"])
-    model = Instrument.from_default("PANTHER").get_resolution_function(
-        "AbINS", e_init=e_init
-    )
+    model = Instrument.from_default("PANTHER").get_resolution_function("AbINS", e_init=e_init)
     energies = np.linspace(0, e_init, ref.metadata["n_points"])
 
     assert_allclose(sigma_at(model, energies), ref["sigma"][case_index])

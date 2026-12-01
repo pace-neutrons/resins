@@ -46,6 +46,9 @@ dev = [
 ]
 
 [dependency-groups]
+lint = [
+    "ruff ~= 0.17.6",
+]
 test = [
     "pytest >= 8.3.2",
     "pytest-mock >= 3.14.0",
@@ -83,7 +86,10 @@ testpaths = ["tests"]
 empty_parameter_set_mark = "fail_at_collect"
 
 [tool.ruff]
-line-length = 88
+# Pin the Ruff version so that preview rules and defaults stay stable (see
+# required-version, which makes Ruff refuse to run if the version drifts).
+required-version = ">=0.17.6,<0.18"
+line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]

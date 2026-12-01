@@ -5,12 +5,12 @@ from numpy.testing import assert_allclose
 
 from resins.models.mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
 class MockModelLinearWidth(GaussianKernel1DMixin):
     def get_characteristics(self, omega_q):
-        return {'sigma': np.arange(1, len(omega_q)+1)}
+        return {"sigma": np.arange(1, len(omega_q) + 1)}
 
 
 class MockModel(SimpleBroaden1DMixin):
@@ -23,7 +23,7 @@ class MockModel(SimpleBroaden1DMixin):
 
         new_mesh = np.zeros((omega_len, mesh_len))
         for i, idx in enumerate(self.idxs):
-            new_mesh[i, np.arange(idx-50, idx+50, 1)] = 0.5
+            new_mesh[i, np.arange(idx - 50, idx + 50, 1)] = 0.5
 
         return new_mesh
 
@@ -38,7 +38,7 @@ def _get_kernel_gaussian1d():
 
 def test_get_kernel():
     result, _ = _get_kernel_gaussian1d()
-    assert_allclose(result, np.load(os.path.join(DATA_DIR, '_get_kernel_gaussian1d.npy')))
+    assert_allclose(result, np.load(os.path.join(DATA_DIR, "_get_kernel_gaussian1d.npy")))
 
 
 def _get_peak_gaussian1d():
@@ -51,7 +51,7 @@ def _get_peak_gaussian1d():
 
 def test_get_peak_gaussian1d():
     result, _ = _get_peak_gaussian1d()
-    assert_allclose(result, np.load(os.path.join(DATA_DIR, '_get_peak_gaussian1d.npy')))
+    assert_allclose(result, np.load(os.path.join(DATA_DIR, "_get_peak_gaussian1d.npy")))
 
 
 def _broaden_simple():
@@ -67,12 +67,13 @@ def _broaden_simple():
 
 def test_broaden_simple():
     result, _ = _broaden_simple()
-    assert_allclose(result, np.load(os.path.join(DATA_DIR, '_broaden_simple.npy')))
+    assert_allclose(result, np.load(os.path.join(DATA_DIR, "_broaden_simple.npy")))
 
 
 def generate_data():
     import matplotlib
-    matplotlib.use('TkAgg')
+
+    matplotlib.use("TkAgg")
     import matplotlib.pyplot as plt
 
     for func in [_get_kernel_gaussian1d, _get_peak_gaussian1d, _broaden_simple]:
@@ -80,7 +81,7 @@ def generate_data():
         print(name)
 
         result, mesh = func()
-        np.save(os.path.join(DATA_DIR, name + '.npy'), result)
+        np.save(os.path.join(DATA_DIR, name + ".npy"), result)
 
         fig, ax = plt.subplots()
         if len(np.shape(result)) == 1:
@@ -89,9 +90,9 @@ def generate_data():
             for row in result:
                 ax.plot(mesh, row)
 
-        fig.savefig(os.path.join(DATA_DIR, name + '.png'))
+        fig.savefig(os.path.join(DATA_DIR, name + ".png"))
         plt.close(fig)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     generate_data()

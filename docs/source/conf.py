@@ -11,18 +11,19 @@ import resins
 
 PATH = os.path.dirname(os.path.abspath(__file__))
 
-sys.path.append(os.path.join(PATH, '_ext'))
+sys.path.append(os.path.join(PATH, "_ext"))
 
 from generate_instrument_docs import main
+
 main()
 del main
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'resins'
-copyright = '2026, Rastislav Turanyi, Adam J Jackson'
-author = 'Rastislav Turanyi, Adam J Jackson'
+project = "resins"
+copyright = "2026, Rastislav Turanyi, Adam J Jackson"
+author = "Rastislav Turanyi, Adam J Jackson"
 release = resins.__version__
 version = Version(resins.__version__).base_version
 
@@ -31,30 +32,30 @@ version = Version(resins.__version__).base_version
 
 extensions = [
     # 'sphinx.ext.napoleon',
-    'numpydoc',
-    'sphinx.ext.autodoc',
-    'sphinx.ext.doctest',
-    'sphinx.ext.intersphinx',
+    "numpydoc",
+    "sphinx.ext.autodoc",
+    "sphinx.ext.doctest",
+    "sphinx.ext.intersphinx",
     # 'sphinx.ext.autosummary',
-    'inline_reference',
-    'sphinx_parsed_codeblock',
+    "inline_reference",
+    "sphinx_parsed_codeblock",
 ]
 
-templates_path = ['_templates']
+templates_path = ["_templates"]
 exclude_patterns = []
 
 intersphinx_mapping = {
-    'python': ('https://docs.python.org/3', None),
-    'numpy': ('https://numpy.org/doc/stable/', None)
+    "python": ("https://docs.python.org/3", None),
+    "numpy": ("https://numpy.org/doc/stable/", None),
 }
 
-master_doc = 'index' # Otherwise readthedocs searches for contents.rst
+master_doc = "index"  # Otherwise readthedocs searches for contents.rst
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_theme = 'sphinx_rtd_theme'
-html_static_path = ['_static']
+html_theme = "sphinx_rtd_theme"
+html_static_path = ["_static"]
 
 
 # -- Options for napoleon -------------------------------------------------
@@ -76,5 +77,5 @@ default_role = "obj"
 # The abstract PyChopModelNonFermi does not define `polynomial` itself;
 # numpydoc gets confused by this and doesn't know how to find correct link.
 numpydoc_show_inherited_class_members = {
-    'resins.models.pychop.PyChopModelNonFermi': False,
+    "resins.models.pychop.PyChopModelNonFermi": False,
 }

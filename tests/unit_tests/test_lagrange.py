@@ -17,9 +17,7 @@ def get_model(version=None, monochromator="Cu(220)"):
 
 
 def sigma(model, energies) -> np.ndarray:
-    return model.get_characteristics(np.asarray(energies, dtype=float)[:, None])[
-        "sigma"
-    ]
+    return model.get_characteristics(np.asarray(energies, dtype=float)[:, None])["sigma"]
 
 
 # AbINS_v2

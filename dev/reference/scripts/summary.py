@@ -38,12 +38,8 @@ def get_parser() -> argparse.ArgumentParser:
         description=__doc__,
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument(
-        "--build", action="store_true", help="Summarise build/reference_data"
-    )
-    parser.add_argument(
-        "--size-only", action="store_true", help="Only check and print total size"
-    )
+    parser.add_argument("--build", action="store_true", help="Summarise build/reference_data")
+    parser.add_argument("--size-only", action="store_true", help="Only check and print total size")
     return parser
 
 
@@ -58,9 +54,7 @@ def main() -> None:
             sys.exit(1)
         return
 
-    row_template = (
-        "{:<42} {:>6} " + " ".join(["{:>18}"] * len(Outcome)) + " {:>6} {:>8}"
-    )
+    row_template = "{:<42} {:>6} " + " ".join(["{:>18}"] * len(Outcome)) + " {:>6} {:>8}"
     print(row_template.format("file", "cases", *Outcome, "size", "mantid"))
     for path in data_files(root):
         arrays, metadata = load_npz(path)

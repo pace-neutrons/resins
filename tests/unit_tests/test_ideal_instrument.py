@@ -79,9 +79,7 @@ class Feature(StrEnum):
     BROADEN = "broaden"
 
 
-test_specs = list(
-    product(("boxcar", "triangle", "trapezoid", "gaussian", "lorentzian"), Feature)
-)
+test_specs = list(product(("boxcar", "triangle", "trapezoid", "gaussian", "lorentzian"), Feature))
 
 
 def _get_data(model_name: str, feature: Feature, case_name: str = ""):
@@ -138,9 +136,7 @@ def test_bad_width_triangle():
     assert np.flatnonzero(result).tolist() == np.flatnonzero(ref_triangle).tolist()
 
     # Area is larger for bad triangle: long tails added to reach nearest pixel
-    assert np.greater(
-        np.trapezoid(result[0], mesh), np.trapezoid(ref_triangle[0], mesh)
-    )
+    assert np.greater(np.trapezoid(result[0], mesh), np.trapezoid(ref_triangle[0], mesh))
 
 
 def test_bad_width_trapezoid():

@@ -38,9 +38,7 @@ CaseKey = tuple[Hashable, ...]
 T = TypeVar("T", bound=Hashable)
 
 
-def case_keys(
-    table: NDArray[np.void], exclude: frozenset[str] = NOT_KEY_COLUMNS
-) -> list[CaseKey]:
+def case_keys(table: NDArray[np.void], exclude: frozenset[str] = NOT_KEY_COLUMNS) -> list[CaseKey]:
     """Extract a hashable key tuple for each row in the structured cases table.
 
     The key consists of all independent parameter columns (such as
@@ -89,13 +87,9 @@ class KeyAlignment(Generic[T]):
 
         new_index = {key: i for i, key in enumerate(new_keys)}
         aligned = [
-            (new_index[key], old_i, key)
-            for old_i, key in enumerate(old_keys)
-            if key in new_index
+            (new_index[key], old_i, key) for old_i, key in enumerate(old_keys) if key in new_index
         ]
-        new_indices, old_indices, common = (
-            map(list, zip(*aligned)) if aligned else ([], [], [])
-        )
+        new_indices, old_indices, common = map(list, zip(*aligned)) if aligned else ([], [], [])
 
         return cls(
             added=set(new_keys) - set(old_keys),
@@ -106,9 +100,7 @@ class KeyAlignment(Generic[T]):
         )
 
 
-def max_deviation(
-    first: NDArray[np.floating], second: NDArray[np.floating]
-) -> tuple[float, float]:
+def max_deviation(first: NDArray[np.floating], second: NDArray[np.floating]) -> tuple[float, float]:
     """Max relative deviation and max absolute deviation over entries finite in both.
 
     Entries NaN in only one array are counted by the caller as ``nan_mismatches``.
@@ -208,9 +200,7 @@ def _report_metadata_changes(
     """Report changes in key metadata fields (informational)."""
     for field in ("mantid_version", "model_versions", "n_resolution_points"):
         if new_meta.get(field) != old_meta.get(field):
-            report.append(
-                f"    metadata {field}: {old_meta.get(field)} -> {new_meta.get(field)}"
-            )
+            report.append(f"    metadata {field}: {old_meta.get(field)} -> {new_meta.get(field)}")
 
 
 def compare_file(new_path: Path, old_path: Path, rtol: float) -> tuple[bool, list[str]]:
@@ -225,25 +215,17 @@ def compare_file(new_path: Path, old_path: Path, rtol: float) -> tuple[bool, lis
     report: list[str] = []
     ok = True
 
-    ok &= _report_added_removed(
-        cases_alignment.added, cases_alignment.removed, "cases", report
-    )
+    ok &= _report_added_removed(cases_alignment.added, cases_alignment.removed, "cases", report)
     ok &= _report_outcome_flips(new["cases"], old["cases"], cases_alignment, report)
-    ok &= _report_added_removed(
-        arrays_alignment.added, arrays_alignment.removed, "arrays", report
-    )
+    ok &= _report_added_removed(arrays_alignment.added, arrays_alignment.removed, "arrays", report)
 
     for name in sorted(arrays_alignment.common):
         if name != "cases" and new[name].dtype.kind == "f":
             if new[name].shape[1:] != old[name].shape[1:]:
                 ok = False
-                report.append(
-                    f"    {name}: shape changed {old[name].shape} -> {new[name].shape}"
-                )
+                report.append(f"    {name}: shape changed {old[name].shape} -> {new[name].shape}")
             else:
-                ok &= compare_aligned(
-                    name, new[name], old[name], cases_alignment, rtol, report
-                )
+                ok &= compare_aligned(name, new[name], old[name], cases_alignment, rtol, report)
 
     _report_metadata_changes(new_meta, old_meta, report)
     return ok, report
@@ -254,9 +236,7 @@ def get_parser() -> argparse.ArgumentParser:
         description=__doc__,
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument(
-        "--build", type=Path, default=BUILD_DATA, help="Regenerated data directory"
-    )
+    parser.add_argument("--build", type=Path, default=BUILD_DATA, help="Regenerated data directory")
     parser.add_argument(
         "--committed",
         type=Path,
@@ -273,9 +253,7 @@ def main() -> None:
     args = get_parser().parse_args()
 
     new_files = {path.relative_to(args.build): path for path in data_files(args.build)}
-    old_files = {
-        path.relative_to(args.committed): path for path in data_files(args.committed)
-    }
+    old_files = {path.relative_to(args.committed): path for path in data_files(args.committed)}
     ok = True
 
     if not new_files:

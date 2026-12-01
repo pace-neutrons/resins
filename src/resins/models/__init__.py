@@ -9,6 +9,7 @@ Advanced Use
 ------------
 For work with custom models, see the `model_base` module, but do consider contributing any work.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -35,19 +36,19 @@ if TYPE_CHECKING:
 
 
 MODELS: dict[str, type[InstrumentModel]] = {
-    'boxcar': GenericBoxcar1DModel,
-    'triangle': GenericTriangle1DModel,
-    'trapezoid': GenericTrapezoid1DModel,
-    'gaussian': GenericGaussian1DModel,
-    'lorentzian': GenericLorentzian1DModel,
-    'polynomial_1d': PolynomialModel1D,
-    'discontinuous_polynomial': DiscontinuousPolynomialModel1D,
-    'floored_polynomial': FlooredPolynomialModel1D,
-    'tosca_book': ToscaBookModel,
-    'vision_paper': VisionPaperModel,
-    'panther_abins_polynomial': PantherAbINSModel,
-    'pychop_fit_fermi': PyChopModelFermi,
-    'pychop_fit_cncs': PyChopModelCNCS,
-    'pychop_fit_let': PyChopModelLET,
+    "boxcar": GenericBoxcar1DModel,
+    "triangle": GenericTriangle1DModel,
+    "trapezoid": GenericTrapezoid1DModel,
+    "gaussian": GenericGaussian1DModel,
+    "lorentzian": GenericLorentzian1DModel,
+    "polynomial_1d": PolynomialModel1D,
+    "discontinuous_polynomial": DiscontinuousPolynomialModel1D,
+    "floored_polynomial": FlooredPolynomialModel1D,
+    "tosca_book": ToscaBookModel,
+    "vision_paper": VisionPaperModel,
+    "panther_abins_polynomial": PantherAbINSModel,
+    "pychop_fit_fermi": PyChopModelFermi,
+    "pychop_fit_cncs": PyChopModelCNCS,
+    "pychop_fit_let": PyChopModelLET,
 }
 """A dictionary mapping the unique name of a model to the corresponding class."""

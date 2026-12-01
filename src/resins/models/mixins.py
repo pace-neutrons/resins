@@ -7,6 +7,7 @@ common code to be shared between models. Please note, however, that when doing t
 **must** be the first base class (i.e. ``class Foo(Mixin, InstrumentModel)``) so that its
 implementation of a method overrides the abstract declaration in ``InstrumentModel``.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -34,10 +35,12 @@ class GaussianKernel1DMixin:
     ``get_kernel`` method. However, it is recommended that only models that actually model a
     Gaussian kernel should use this mixin.
     """
-    def get_kernel(self,
-                   points: Float[np.ndarray, 'sample dimension=1'],
-                   mesh: Float[np.ndarray, 'mesh'],
-                   ) -> Float[np.ndarray, 'sample mesh']:
+
+    def get_kernel(
+        self,
+        points: Float[np.ndarray, "sample dimension=1"],
+        mesh: Float[np.ndarray, "mesh"],
+    ) -> Float[np.ndarray, "sample mesh"]:
         """
         Computes the Gaussian kernel centered on zero on the provided `mesh` at each (energy
         transfer or momentum scalar) point in `points`.
@@ -57,12 +60,13 @@ class GaussianKernel1DMixin:
             `mesh` and centered on zero. This is a 2D N x M array where N is the number of w/Q
             values and M is the length of the `mesh` array.
         """
-        return self._get_kernel(points, mesh, 0.)
+        return self._get_kernel(points, mesh, 0.0)
 
-    def get_peak(self,
-                 points: Float[np.ndarray, 'sample dimension=1'],
-                 mesh: Float[np.ndarray, 'mesh'],
-                 ) -> Float[np.ndarray, 'sample mesh']:
+    def get_peak(
+        self,
+        points: Float[np.ndarray, "sample dimension=1"],
+        mesh: Float[np.ndarray, "mesh"],
+    ) -> Float[np.ndarray, "sample mesh"]:
         """
         Computes the Gaussian broadening peak on the provided `mesh` at each (energy transfer or
         momentum scalar) point in `points`.
@@ -85,16 +89,17 @@ class GaussianKernel1DMixin:
         """
         return self._get_kernel(points, mesh, points)
 
-    def _get_kernel(self: InstrumentModel,
-                    points: Float[np.ndarray, 'sample dimension=1'],
-                    mesh: Float[np.ndarray, 'mesh'],
-                    displacement: float | Float[np.ndarray, 'sample'] = 0.
-                    ) -> Float[np.ndarray, 'sample mesh']:
+    def _get_kernel(
+        self: InstrumentModel,
+        points: Float[np.ndarray, "sample dimension=1"],
+        mesh: Float[np.ndarray, "mesh"],
+        displacement: float | Float[np.ndarray, "sample"] = 0.0,
+    ) -> Float[np.ndarray, "sample mesh"]:
         """Computes the kernel using the specified `displacement`."""
         new_mesh = np.zeros((len(points), len(mesh)))
         new_mesh[:, :] = mesh
 
-        sigma = self.get_characteristics(points)['sigma']
+        sigma = self.get_characteristics(points)["sigma"]
         return norm.pdf(new_mesh, loc=displacement, scale=sigma[:, np.newaxis])
 
 
@@ -110,11 +115,13 @@ class SimpleBroaden1DMixin:
     inefficient. It should be able to work with any model, so it may be used when other
     implementations are unavailable.
     """
-    def broaden(self: InstrumentModel,
-                points: Float[np.ndarray, 'sample dimension=1'],
-                data: Float[np.ndarray, 'data'],
-                mesh: Float[np.ndarray, 'mesh'],
-                ) -> Float[np.ndarray, 'spectrum']:
+
+    def broaden(
+        self: InstrumentModel,
+        points: Float[np.ndarray, "sample dimension=1"],
+        data: Float[np.ndarray, "data"],
+        mesh: Float[np.ndarray, "mesh"],
+    ) -> Float[np.ndarray, "spectrum"]:
         """
         Broadens the `data` on the full `mesh` using the straightforward scheme.
 
@@ -137,4 +144,4 @@ class SimpleBroaden1DMixin:
             The broadened spectrum. This is a 1D array of the same length as `mesh`.
         """
         kernels = self.get_peak(points, mesh)
-        return np.einsum('i,ij...->j...', data, kernels)
+        return np.einsum("i,ij...->j...", data, kernels)

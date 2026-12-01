@@ -5,6 +5,7 @@ All classes within are exposed for reference only and should not be instantiated
 obtaining the :term:`resolution function` of an :term:`instrument`, please use the
 `resins.instrument.Instrument.get_resolution_function` method.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -46,6 +47,7 @@ class PantherAbINSModelData(ModelData):
         Polynomial coefficients for the product of initial energy and energy transfer (frequencies)
         polynomial.
     """
+
     abs: list[float]
     ei_dependence: list[float]
     ei_energy_product: list[float]
@@ -92,22 +94,24 @@ class PantherAbINSModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
         The energy transfer and `e_init` product polynomial.
     citation
     """
-    input = ('energy_transfer',)
+
+    input = ("energy_transfer",)
 
     data_class = PantherAbINSModelData
 
     def __init__(self, model_data: PantherAbINSModelData, e_init: float | None = None):
         super().__init__(model_data)
 
-        settings = self._validate_settings(model_data, {'e_init': e_init})
+        settings = self._validate_settings(model_data, {"e_init": e_init})
 
-        self.e_init = settings['e_init']
+        self.e_init = settings["e_init"]
         self.abs = Polynomial(model_data.abs)
-        self.ei_dependence = Polynomial(model_data.ei_dependence)(settings['e_init'])
+        self.ei_dependence = Polynomial(model_data.ei_dependence)(settings["e_init"])
         self.ei_energy_product = Polynomial(model_data.ei_energy_product)
 
-    def get_characteristics(self, points: Float[np.ndarray, 'energy_transfer dimension=1']
-                            ) -> dict[str, Float[np.ndarray, 'sigma']]:
+    def get_characteristics(
+        self, points: Float[np.ndarray, "energy_transfer dimension=1"]
+    ) -> dict[str, Float[np.ndarray, "sigma"]]:
         """
         Computes the broadening width at each value of energy transfer given by `points`.
 
@@ -130,10 +134,10 @@ class PantherAbINSModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
             points = points[:, 0]
         except IndexError as e:
             raise InvalidPointsError(
-                f'The provided array of points (shape={points.shape}) is not valid. The points '
-                f'array must be a Nx1 2D array where N is the number of energy transfers.'
+                f"The provided array of points (shape={points.shape}) is not valid. The points "
+                f"array must be a Nx1 2D array where N is the number of energy transfers."
             ) from e
-        resolution = (self.abs(points) +
-                      self.ei_dependence +
-                      self.ei_energy_product(self.e_init * points))
-        return {'sigma': resolution / (2 * np.sqrt(2 * np.log(2)))}
+        resolution = (
+            self.abs(points) + self.ei_dependence + self.ei_energy_product(self.e_init * points)
+        )
+        return {"sigma": resolution / (2 * np.sqrt(2 * np.log(2)))}
