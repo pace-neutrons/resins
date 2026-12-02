@@ -1,15 +1,33 @@
-Testing and reference data
-==========================
+Testing, linting and reference data
+===================================
 
 The test suite in ``tests/`` uses ``pytest``; the requirements are
-specified in the ``test`` group::
+specified in the ``test`` group.  This is included in uv's default group, so
+``uv run`` installs it automatically::
+
+   uv run pytest -n auto
+
+With plain ``pip``, request the group explicitly::
 
    pip install . --group test
    pytest -n auto
 
-or::
+Linting and formatting
+----------------------
 
-   uv run --group test pytest
+Linting and formatting use `Ruff <https://docs.astral.sh/ruff/>`_.
+This is also included in uv's default group::
+
+   uv run ruff check          # lint
+   uv run ruff format .       # format in place
+   uv run ruff format --check # verify formatting only
+
+With plain ``pip``, request the ``lint`` group explicitly::
+
+   pip install . --group lint
+   ruff check
+
+CI runs both ``ruff check`` and ``ruff format --check --diff``.
 
 Comparison tests
 ----------------

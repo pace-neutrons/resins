@@ -41,13 +41,13 @@ dependencies = [
     "typing_extensions >= 4.5.0",
 ]
 
-[project.optional-dependencies]
-dev = [
-    "jaxtyping >= 0.2.34"
-]
-
 [dependency-groups]
+dev = [
+    {include-group = "lint"},
+    {include-group = "test"},
+]
 lint = [
+    "jaxtyping >= 0.2.34",
     "ruff ~= 0.17.6",
 ]
 test = [
