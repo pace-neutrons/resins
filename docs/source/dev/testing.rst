@@ -19,7 +19,7 @@ Linting and formatting use `Ruff <https://docs.astral.sh/ruff/>`_.
 This is also included in uv's default group::
 
    uv run ruff check          # lint
-   uv run ruff format .       # format in place
+   uv run ruff format         # format in place
    uv run ruff format --check # verify formatting only
 
 With plain ``pip``, request the ``lint`` group explicitly::
