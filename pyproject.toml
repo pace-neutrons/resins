@@ -78,19 +78,14 @@ where =  ["src"]
 resins = ["instrument_data/*.yaml"]
 
 [tool.pytest.ini_options]
-# dev/ holds developer scripts (their tests need the dev extra) and dev/reference/ has its own
-# environment; the routine suite is tests/.
 testpaths = ["tests"]
 # An empty parametrize set (e.g. a loader that finds no data files) fails collection
 # instead of silently skipping.
 empty_parameter_set_mark = "fail_at_collect"
 
 [tool.ruff]
-# Pin the Ruff version so that preview rules and defaults stay stable (see
-# required-version, which makes Ruff refuse to run if the version drifts).
 required-version = ">=0.17.6,<0.18"
 line-length = 100
-target-version = "py311"
 
 [tool.ruff.lint]
 # When jaxtyping array with one dimension, include a leading space
