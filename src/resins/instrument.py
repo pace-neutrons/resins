@@ -10,7 +10,7 @@ import importlib
 from collections import ChainMap
 from collections.abc import Iterator
 from inspect import Parameter, Signature, signature
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal, TypeAlias
 
 import numpy as np
 import yaml
@@ -22,8 +22,8 @@ if TYPE_CHECKING:
 
     from .models.model_base import InstrumentModel, ModelData
 
-ModelOptionValue = str | dict[str, float | int | str | list[float] | dict]
-ModelOptionsDict = dict[
+ModelOptionValue: TypeAlias = str | dict[str, float | int | str | list[float] | dict]
+ModelOptionsDict: TypeAlias = dict[
     str, ModelOptionValue | dict[str, dict[str, float | int | str | list[float]]]
 ]
 
