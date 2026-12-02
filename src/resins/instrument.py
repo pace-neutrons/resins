@@ -9,7 +9,8 @@ import dataclasses
 import importlib
 from collections import ChainMap
 from collections.abc import Iterator
-from typing import TYPE_CHECKING
+from inspect import Parameter, Signature, signature
+from typing import TYPE_CHECKING, Annotated, Literal
 
 import numpy as np
 import yaml
@@ -18,7 +19,6 @@ from .models import MODELS
 
 if TYPE_CHECKING:
     from collections.abc import Collection
-    from inspect import Signature
 
     from .models.model_base import InstrumentModel, ModelData
 
@@ -762,16 +762,13 @@ class Instrument:
 
         The `inspect.Signature` object provides easy inspection of a call signature.
         """
-        from inspect import Parameter, Signature, signature
-        from typing import Annotated, Literal
-
         model, model_name = self._resolve_model(
             model_name if model_name is not None else self.default_model
         )
         model_data = self._build_model_data(model, {})
         model_class = MODELS[model_data.form]
 
-        signature = signature(model_class)
+        model_signature = signature(model_class)
 
         params = {
             "model_name": Parameter(
@@ -791,7 +788,7 @@ class Instrument:
                 annotation=Literal[tuple(option_names)],
             )
 
-        for key, value in signature.parameters.items():
+        for key, value in model_signature.parameters.items():
             if key == "model_data":
                 continue
 
