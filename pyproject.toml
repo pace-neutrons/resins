@@ -7,11 +7,12 @@ name = "resins"
 dynamic = ["version"]
 authors = [
     {name = "Rastislav Turanyi", email = "rastislav.turanyi@stfc.ac.uk"},
+    {name = "Adam J. Jackson", email = "adam.jackson@stfc.ac.uk"},
 ]
 maintainers = [
-    {name = "Rastislav Turanyi", email = "rastislav.turanyi@stfc.ac.uk"},
+    {name = "Adam J. Jackson", email = "adam.jackson@stfc.ac.uk"},
 ]
-description = "Python library for working with resolution functions of neutron instruments "
+description = "Python library for working with resolution functions of neutron instruments"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
