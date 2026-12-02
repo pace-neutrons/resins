@@ -89,7 +89,9 @@ class KeyAlignment(Generic[T]):
         aligned = [
             (new_index[key], old_i, key) for old_i, key in enumerate(old_keys) if key in new_index
         ]
-        new_indices, old_indices, common = map(list, zip(*aligned)) if aligned else ([], [], [])
+        new_indices, old_indices, common = (
+            map(list, zip(*aligned, strict=True)) if aligned else ([], [], [])
+        )
 
         return cls(
             added=set(new_keys) - set(old_keys),

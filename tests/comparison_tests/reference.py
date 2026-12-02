@@ -59,7 +59,7 @@ class ReferenceFile:
         return [int(case[name]) for name in ("f0", "f1") if name in case.dtype.names and case[name]]
 
     def frequency_kwargs(self, case_index: int) -> dict[str, int]:
-        return dict(zip(self.frequency_settings, self.frequencies(case_index)))
+        return dict(zip(self.frequency_settings, self.frequencies(case_index), strict=True))
 
 
 @cache

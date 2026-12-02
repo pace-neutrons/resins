@@ -11,7 +11,7 @@ OUT_DIR = os.path.join(
     "include",
     "auto-instruments",
 )
-MAX = int(2**31)
+MAX = 2**31
 
 
 def main():

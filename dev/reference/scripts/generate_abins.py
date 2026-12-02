@@ -226,7 +226,7 @@ def generate_lagrange(config: dict, out_dir: Path) -> Path:
     for monochromator in config["abins"]["lagrange_monochromators"]:
         instrument = LagrangeInstrument(setting=f"{monochromator} (Lagrange)")
         values = to_meV(instrument.get_sigma(to_wavenumber(energies)))
-        for energy, value in zip(energies, values):
+        for energy, value in zip(energies, values, strict=True):
             lagrange_rows.append((monochromator, energy, VALUE, ""))
             sigma.append(value)
 

@@ -95,8 +95,8 @@ class PyChopModelData(ModelData):
     frequency_matrix: list[list[float]]
     choppers: dict[str, FermiChopper | DiskChopper]
     moderator: Moderator
-    detector: None | Detector
-    sample: None | Sample
+    detector: Detector | None
+    sample: Sample | None
     tjit: float
 
 
@@ -337,9 +337,9 @@ class Moderator(TypedDict):
 
     type: int
     parameters: list[float]
-    scaling_function: None | str
+    scaling_function: str | None
     scaling_parameters: NotRequired[list[float]]
-    measured_wavelength: None | list[float]
+    measured_wavelength: list[float] | None
     measured_width: NotRequired[list[float]]
 
 
@@ -419,7 +419,6 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
             The polynomial modelling the resolution of an instrument at a particular value of
             incident energy and chopper frequency.
         """
-        pass
 
     @staticmethod
     def _validate_e_init(e_init: float | None, model_data: PyChopModelData) -> float:
@@ -654,7 +653,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         imod: int,
         mod_pars: list[float],
         scaling_function: str | None,
-        scaling_parameters: None | list[float],
+        scaling_parameters: list[float] | None,
         e_init: float,
     ) -> float:
         """
@@ -704,7 +703,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         elif imod == 3:
             return Polynomial(mod_pars)(np.sqrt(E2L / e_init)) ** 2 * 1e-12
         else:
-            raise NotImplementedError()
+            raise NotImplementedError
 
     @staticmethod
     def _get_moderator_width_ikeda_carpenter(
@@ -739,7 +738,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
     def _get_chopper_width_squared(
         cls, model_data: PyChopModelData, e_init: float, chopper_frequency: list[int]
     ) -> tuple[float, float | None]:
-        raise NotImplementedError()
+        raise NotImplementedError
 
     @staticmethod
     def _get_distances(
@@ -813,7 +812,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         const = 50.04685368
 
         if detector_data["type"] == 1:
-            raise NotImplementedError()
+            raise NotImplementedError
         else:
             rad = detector_data["depth"] * 0.5
             reff = rad * (1.0 - t2rad)
@@ -1178,7 +1177,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
 
         # first we optimise on the main Ei
         for frequency, chopper in zip(
-            [frequencies[0], frequencies[-1]], [choppers[0], choppers[-1]]
+            [frequencies[0], frequencies[-1]], [choppers[0], choppers[-1]], strict=True
         ):
             chopper: DiskChopper
             this_phase, phase_independence = (
@@ -1491,5 +1490,3 @@ class NoTransmissionError(Exception):
 
     See `PyChopModelFermi._get_chopper_width_squared`.
     """
-
-    pass

@@ -1,4 +1,5 @@
 import re
+from typing import ClassVar
 
 import pytest
 
@@ -23,8 +24,8 @@ class MockModel(InstrumentModel):
 
 
 class MockModelData:
-    form = ""
-    citation = [""]
+    form: ClassVar[str] = ""
+    citation: ClassVar[list[str]] = [""]
 
     def __init__(self, defaults, restrictions):
         self.defaults = defaults
@@ -34,7 +35,7 @@ class MockModelData:
 @pytest.fixture(scope="module")
 def model():
     class MockData:
-        citation = [""]
+        citation: ClassVar[list[str]] = [""]
 
     return MockModel(MockData())
 

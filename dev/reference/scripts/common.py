@@ -50,8 +50,8 @@ def mantid_version() -> str:
 def resins_commit() -> str:
     """Commit of the resins checkout whose instrument YAML was read, or "unknown"."""
     try:
-        out = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+        out = subprocess.run(  # ruff: ignore[subprocess-without-shell-equals-true] -- fixed argv, no shell, developer-run script
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],  # ruff: ignore[start-process-with-partial-path] -- `git` resolved from PATH is intended here
             capture_output=True,
             text=True,
             check=True,
