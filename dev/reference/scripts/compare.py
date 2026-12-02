@@ -135,7 +135,8 @@ def compare_aligned(
     rel, absolute = max_deviation(new_rows, old_rows)
     ok = not nan_mismatches and (rel <= rtol or absolute <= ATOL)
     report.append(
-        f"    {name:32s} max rel dev {rel:.2e}  max abs dev {absolute:.2e}  NaN mismatches {nan_mismatches}"
+        f"    {name:32s} max rel dev {rel:.2e}  max abs dev {absolute:.2e}  "  # noqa: E501
+        f"NaN mismatches {nan_mismatches}"
         f"{'' if ok else '  ** EXCEEDS TOLERANCE **'}"
     )
     return ok

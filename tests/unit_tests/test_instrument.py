@@ -1,15 +1,14 @@
-from dataclasses import dataclass
 import inspect
-from pathlib import Path
 import typing
+from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pytest
 import yaml
 
 from resins import instrument as i
-from resins.models.model_base import ModelData, InstrumentModel
-
+from resins.models.model_base import InstrumentModel, ModelData
 
 TEST_DIR = Path(__file__).parent
 FAKE_YAML = TEST_DIR / "fake_instrument.yaml"
@@ -64,7 +63,7 @@ def mock_models():
 
 @pytest.fixture(scope="module")
 def data():
-    with open(FAKE_YAML, "r") as f:
+    with open(FAKE_YAML) as f:
         data = yaml.safe_load(f)
 
     return data
@@ -409,7 +408,7 @@ def test_get_model_signature(instrument, mock_models, mocker):
 
     expected_names = ["model_name", "config1", "config2", "arg1", "kwarg1", "kwarg2"]
     expected_annotations = [
-        typing.Optional[str],
+        str | None,
         typing.Literal["A", "B", "C"],
         typing.Literal["X", "Y"],
         int,

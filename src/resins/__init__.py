@@ -1,5 +1,5 @@
 from importlib.metadata import version
 
-from .instrument import Instrument
+from .instrument import Instrument as Instrument
 
 __version__ = version("resins")

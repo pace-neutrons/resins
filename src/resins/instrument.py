@@ -5,20 +5,29 @@ computing :term:`resolution functions<resolution function>`.
 
 from __future__ import annotations
 
-from collections import ChainMap
 import dataclasses
 import importlib
+from collections import ChainMap
+from collections.abc import Iterator
+from typing import TYPE_CHECKING
 
 import numpy as np
 import yaml
-from typing import Iterator, Iterable, Optional, Union, TYPE_CHECKING
 
 from .models import MODELS
 
 if TYPE_CHECKING:
     from collections.abc import Collection
     from inspect import Signature
-    from .models.model_base import ModelData, InstrumentModel
+
+    from .models.model_base import InstrumentModel, ModelData
+
+# A single model option value: either a scalar or a mapping of scalars.
+ModelOptionValue = str | dict[str, float | int | str | list[float] | dict]
+# All data for one model: option name -> value(s).
+ModelOptionsDict = dict[
+    str, ModelOptionValue | dict[str, dict[str, float | int | str | list[float]]]
+]
 
 INSTRUMENT_MAP: dict[str, tuple[str, None | str]] = {
     "ARCS": ("arcs.yaml", None),
@@ -95,7 +104,7 @@ class InvalidConfigurationError(Exception):
         provided_name: str,
         model_name: str,
         instrument: Instrument,
-        option: Optional[str] = None,
+        option: str | None = None,
     ):
         if option is None:
             message = (
@@ -105,12 +114,14 @@ class InvalidConfigurationError(Exception):
                 f"{instrument.possible_configurations_for_model(model_name)}."
             )
         else:
+            valid_options = instrument.possible_options_for_model_and_configuration(
+                model_name, provided_name
+            )
             message = (
                 f'"{option}" is not a valid option for the "{provided_name}" '
                 f"configuration of the {model_name} model of the {instrument.version} "
                 f"version of the {instrument.name} instrument. This configuration only "
-                f"supports the following options: "
-                f"{instrument.possible_options_for_model_and_configuration(model_name, provided_name)}."
+                f"supports the following options: {valid_options}."
             )
 
         super().__init__(message)
@@ -174,7 +185,8 @@ class UnknownModelArgumentError(TypeError):
 
 
 class InvalidVersionError(Exception):
-    """An Exception representing an invalid user input for the :term:`version`                                                                         of an instrument."""
+    """An Exception representing an invalid user input for the :term:`version`
+    of an instrument."""
 
     pass
 
@@ -225,19 +237,7 @@ class Instrument:
 
     name: str
     version: str
-    _models: dict[
-        str,
-        dict[
-            str,
-            Union[
-                str,
-                Union[
-                    dict[str, Union[float, int, str, list[float], dict]],
-                    dict[str, dict[str, Union[float, int, str, list[float]]]],
-                ],
-            ],
-        ],
-    ]
+    _models: dict[str, ModelOptionsDict]
     default_model: str
 
     def __str__(self):
@@ -276,7 +276,7 @@ class Instrument:
         --------
         This method performs an I/O (read) operation.
         """
-        with open(path, "r") as f:
+        with open(path) as f:
             data = yaml.safe_load(f)
 
         return list(data["version"]), data["default_version"]
@@ -317,7 +317,7 @@ class Instrument:
             return versions, implied_version
 
     @classmethod
-    def from_file(cls, path: str, version: Optional[str] = None) -> Instrument:
+    def from_file(cls, path: str, version: str | None = None) -> Instrument:
         """
         Instantiates an `Instrument` from the data loaded from the file found at `path`.
 
@@ -354,7 +354,7 @@ class Instrument:
         KeyError
             If certain parts of the file are egregiously incorrect.
         """
-        with open(path, "r") as f:
+        with open(path) as f:
             data = yaml.safe_load(f)
 
         if version is None:
@@ -378,7 +378,7 @@ class Instrument:
         )
 
     @classmethod
-    def from_default(cls, name: str, version: Optional[str] = None) -> Instrument:
+    def from_default(cls, name: str, version: str | None = None) -> Instrument:
         """
         Instantiates an `Instrument` class with the data of the `name` :term:`INS`
         :term:`instrument` and its `version`.
@@ -421,9 +421,10 @@ class Instrument:
         return cls.from_file(path, version)
 
     @staticmethod
-    def _get_file(instrument_name: str) -> tuple[str, Union[str, None]]:
+    def _get_file(instrument_name: str) -> tuple[str, str | None]:
         """
-        Private method for obtaining the path to the default file corresponding to `instrument_name`.
+        Private method for obtaining the path to the default file corresponding to
+        `instrument_name`.
 
         This method is mostly a wrapper around the ``INSTRUMENT_MAP`` dictionary. Therefore, it also
         provides the functionality that `instrument_name` does not have to be a unique "instrument",
@@ -454,13 +455,13 @@ class Instrument:
             file_name, implied_version = INSTRUMENT_MAP[instrument_name]
         except KeyError:
             raise InvalidInstrumentError(
-                f'"{instrument_name}" is not a valid instrument name. Only the following instruments are '
-                f"supported: {list(INSTRUMENT_MAP)}"
+                f'"{instrument_name}" is not a valid instrument name. '
+                f"Only the following instruments are supported: {list(INSTRUMENT_MAP)}"
             )
 
         return str(importlib.resources.files("resins.instrument_data") / file_name), implied_version
 
-    def get_model_data(self, model_name: Optional[str] = None, **kwargs) -> ModelData:
+    def get_model_data(self, model_name: str | None = None, **kwargs) -> ModelData:
         """
         Retrieves the physical parameters associated with the specified `model_name`.
 
@@ -628,9 +629,7 @@ class Instrument:
 
         return model, model_name
 
-    def get_resolution_function(
-        self, model_name: Optional[str] = None, **kwargs
-    ) -> InstrumentModel:
+    def get_resolution_function(self, model_name: str | None = None, **kwargs) -> InstrumentModel:
         """
         Generates a :term:`resolution function`, as modelled by the `model_name` :term:`model`.
 
@@ -686,7 +685,8 @@ class Instrument:
         See Also
         --------
         available_models : List of models available for this version of this instrument
-        get_model_signature : Constructs a call signature for calling this method for a particular model.
+        get_model_signature : Constructs a call signature for calling this method for a particular
+            model.
 
         Examples
         --------
@@ -712,7 +712,7 @@ class Instrument:
 
         return model_class(model_data, **settings)
 
-    def get_model_signature(self, model_name: Optional[str] = None) -> Signature:
+    def get_model_signature(self, model_name: str | None = None) -> Signature:
         """
         Constructs a call signature for the `get_resolution_function` method with a specific
         :term:`model`.
@@ -747,23 +747,24 @@ class Instrument:
         See Also
         --------
         available_models : List of models available for this version of this instrument.
-        get_model_data : Allows for checking the default values of and restrictions on model settings.
+        get_model_data : Allows for checking the default values of and restrictions on model
+            settings.
         possible_options_for_model : Lists the configurations and their options for a model.
 
         Examples
         --------
         >>> maps = Instrument.from_default('MAPS')
         >>> sig = maps.get_model_signature()
-        >>> sig
-        <Signature (model_name: Optional[str] = 'PyChop_fit', *, chopper_package: Literal['A', 'B', 'S'] = 'A', e_init: Annotated[ForwardRef('Optional[float]'), 'restriction=[0, 2000]'] = 500, chopper_frequency: Annotated[ForwardRef('Optional[int]'), 'restriction=[50, 601, 50]'] = 400, fitting_order: 'int' = 4, _) -> resins.models.pychop.PyChopModelFermi>
-        >>> sig.parameters['e_init']
-        <Parameter "e_init: Annotated[ForwardRef('Optional[float]'), 'restriction=[0, 2000]'] = 500">
+        >>> sig  # doctest: +ELLIPSIS
+        <Signature (model_name: ... = ..., *, chopper_package: ...) -> ...>
+        >>> sig.parameters['e_init']  # doctest: +ELLIPSIS
+        <Parameter "e_init: Annotated[..., 'restriction=[0, 2000]'] = 500">
         >>> sig.parameters['e_init'].kind
         <_ParameterKind.KEYWORD_ONLY: 3>
 
         The `inspect.Signature` object provides easy inspection of a call signature.
         """
-        from inspect import signature, Signature, Parameter
+        from inspect import Parameter, Signature, signature
         from typing import Annotated, Literal
 
         model, model_name = self._resolve_model(
@@ -779,7 +780,7 @@ class Instrument:
                 "model_name",
                 Parameter.POSITIONAL_OR_KEYWORD,
                 default=model_name,
-                annotation=Optional[str],
+                annotation=str | None,
             )
         }
 
@@ -1025,7 +1026,7 @@ class Instrument:
         return self._get_options(configurations)
 
     @staticmethod
-    def _get_options(configuration: dict[str, Union[str, dict]]) -> list[str]:
+    def _get_options(configuration: dict[str, str | dict]) -> list[str]:
         """
         Retrieves all the possible options from
         ``self._models[model_name]['configurations'][configuration]``.
@@ -1037,7 +1038,8 @@ class Instrument:
         Parameters
         ----------
         configuration
-            A dictionary corresponding to one configuration of one model, containing all the options.
+            A dictionary corresponding to one configuration of one model, containing all the
+            options.
 
         Returns
         -------
@@ -1048,7 +1050,8 @@ class Instrument:
 
     def default_option_for_configuration(self, model_name: str, configuration: str) -> str:
         """
-        Returns the default :term:`option` for the `configuration` :term:`configuration` of the `model_name`
+        Returns the default :term:`option` for the `configuration` :term:`configuration` of the
+        `model_name`
         :term:`model` of this :term:`instrument`.
 
         Parameters

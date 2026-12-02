@@ -1,4 +1,5 @@
 import re
+
 import pytest
 
 from resins.models.model_base import InstrumentModel, InvalidInputError

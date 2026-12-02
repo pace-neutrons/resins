@@ -4,11 +4,10 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
-from numpy.testing import assert_allclose
 import pytest
+from numpy.testing import assert_allclose
 
 from resins.instrument import Instrument
-
 
 DATA_PATH = Path(__file__).parent / "data" / "ideal"
 

@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose
+
 from resins.models import MODELS
 from resins.models.polynomial import (
     FlooredPolynomialModel1D,

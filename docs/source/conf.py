@@ -7,13 +7,14 @@ import os
 import sys
 
 from packaging.version import Version
+
 import resins
 
 PATH = os.path.dirname(os.path.abspath(__file__))
 
 sys.path.append(os.path.join(PATH, "_ext"))
 
-from generate_instrument_docs import main
+from generate_instrument_docs import main  # noqa: E402 -- needs _ext on sys.path first
 
 main()
 del main

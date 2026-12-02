@@ -89,14 +89,29 @@ required-version = ">=0.17.6,<0.18"
 line-length = 100
 
 [tool.ruff.lint]
-# When jaxtyping array with one dimension, include a leading space
-# e.g. Float[np.ndarray, " mesh"]
-# in order to throw F722 (like a higher-D array) rather than F821
-# (which is sometimes a useful error).
-# https://docs.kidger.site/jaxtyping/faq/#flake8-or-ruff-are-throwing-an-error
+# Explicit `select` so that Ruff upgrades cannot silently change the enabled rules.
+select = [
+    "E",   # pycodestyle errors
+    "F",   # Pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # isort
+    "UP",  # pyupgrade
+    "FA",  # flake8-future-annotations
+    "YTT", # flake8-2020
+]
 
 ignore = [
-        "F722"  # Caused by jaxtyping annotations.
+    # Caused by jaxtyping annotations: when a jaxtyping array has one dimension,
+    # include a leading space, e.g. Float[np.ndarray, " mesh"], so that it throws
+    # F722 (like a higher-D array) rather than F821 (which is sometimes a useful
+    # error).
+    # https://docs.kidger.site/jaxtyping/faq/#flake8-or-ruff-are-throwing-an-error
+    "F722",
+    # UP037 (quoted-annotation removal) strips the quotes from 1D jaxtyping shape
+    # strings (e.g. Float[np.ndarray, " sigma"]) when
+    # `from __future__ import annotations` is active, which breaks the leading-space
+    # convention above.
+    "UP037",
 ]
 
 [tool.versioningit]
