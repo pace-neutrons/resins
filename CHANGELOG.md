@@ -1,5 +1,9 @@
 ## [Unreleased](https://github.com/pace-neutrons/resins/compare/0.1.0...HEAD)
 
+### Requirements
+
+- Removed the `typing_extensions` dependency. (Python 3.11 is sufficient.)
+
 ### Added
 
 - Added Lagrange model `AbINS_v2` (via the new `floored_polynomial` model form), matching Abins

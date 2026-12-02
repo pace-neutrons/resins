@@ -24,14 +24,7 @@ from abc import ABC, abstractmethod
 from copy import deepcopy
 from dataclasses import dataclass
 from math import erf
-from typing import TYPE_CHECKING
-
-try:
-    from typing import NotRequired, TypedDict
-except ImportError:
-    from typing import NotRequired
-
-    from typing_extensions import TypedDict
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 import numpy as np
 from numpy.polynomial.polynomial import Polynomial
