@@ -58,7 +58,8 @@ def case_keys(table: NDArray[np.void], exclude: frozenset[str] = NOT_KEY_COLUMNS
         List of parameter tuples identifying each case, for example:
         ``[('ARCS-100-1.5-AST', 20.0, 300, 0), ...]``.
     """
-    assert table.dtype.names is not None
+    if table.dtype.names is None:
+        raise AssertionError("expected a structured array with named fields")
     key_columns = [name for name in table.dtype.names if name not in exclude]
     return table[key_columns].tolist()
 

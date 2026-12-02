@@ -819,7 +819,8 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
             var = 2.0 * (rad * (1.0 - t2rad)) * (const * atms)
             alf = var / wfs
 
-            assert not np.any(alf < 0.0)
+            if np.any(alf < 0.0):
+                raise AssertionError("detector width is negative for some energies")
 
             return cls._get_he_detector_width_squared(alf) * reff**2 * SIGMA2FWHMSQ
 

@@ -40,7 +40,7 @@ class StaticSnappedPeaksMixin:
         Parameters
         ----------
         points
-            The energy transfer in meV for which to compute the kernel. This *must* be a Nx1 2D
+            The energy transfer in meV for which to compute the kernel. This *must* be an Nx1 2D
             array where N is the number of energy transfers.
         mesh
             The mesh on which to evaluate the kernel. This is a 1D array which *must* span the
@@ -53,8 +53,10 @@ class StaticSnappedPeaksMixin:
             x M array where N is the length of ``points`` (i.e. number of ω values) and M is the
             length of the ``mesh`` array.
         """
-        assert points.shape[0] == points.size  # i.e. Nx1 array
-        assert mesh.ndim == 1
+        if points.shape[0] != points.size:
+            raise AssertionError(f"`points` must be an Nx1 array, got shape {points.shape}")
+        if mesh.ndim != 1:
+            raise AssertionError(f"`mesh` must be a 1D array, got {mesh.ndim} dimensions")
 
         bin_width = mesh[1] - mesh[0]
         mesh_length = len(mesh)
@@ -64,7 +66,8 @@ class StaticSnappedPeaksMixin:
         kernel_length = 2 * mesh_length - 1
         kernel_mesh = np.linspace(-kernel_range, kernel_range, kernel_length)
 
-        assert kernel_mesh[mesh_length - 1] == 0.0
+        if kernel_mesh[mesh_length - 1] != 0.0:
+            raise AssertionError("kernel mesh is not centred: expected 0.0 at the midpoint")
 
         kernel = self.get_kernel(points[:1], kernel_mesh)[0]
 
