@@ -203,7 +203,7 @@ class InstrumentModel(ABC):
         self,
         points: Float[np.ndarray, "sample dimension"],
         *meshes: list[Float[np.ndarray, " mesh"]],
-    ) -> Float[np.ndarray, "..."]:
+    ) -> Float[np.ndarray, " ..."]:
         """
         Computes the kernel centered on zero on the provided `meshes` at each point in [w, Q] space
         (`points`) provided.
@@ -236,7 +236,7 @@ class InstrumentModel(ABC):
         self,
         points: Float[np.ndarray, "sample dimension"],
         *meshes: Float[np.ndarray, " mesh"],
-    ) -> Float[np.ndarray, "..."]:
+    ) -> Float[np.ndarray, " ..."]:
         """
         Computes the broadening peak on the provided `meshes` at each point in the [w, Q] space
         (`points`) provided, centered on that point.
@@ -270,7 +270,7 @@ class InstrumentModel(ABC):
         points: Float[np.ndarray, "sample dimension"],
         data: Float[np.ndarray, " data"],
         *meshes: Float[np.ndarray, " mesh"],
-    ) -> Float[np.ndarray, "..."]:
+    ) -> Float[np.ndarray, " ..."]:
         """
         Broadens the `data` on the `meshes`.
 
@@ -303,7 +303,7 @@ class InstrumentModel(ABC):
         points: Float[np.ndarray, "sample dimension"],
         data: Float[np.ndarray, " data"],
         *meshes: Float[np.ndarray, " mesh"],
-    ) -> Float[np.ndarray, "..."]:
+    ) -> Float[np.ndarray, " ..."]:
         """
         Broadens the `data` on the `meshes`.
 

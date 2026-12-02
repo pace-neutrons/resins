@@ -104,17 +104,13 @@ select = [
 ]
 
 ignore = [
-    # Caused by jaxtyping annotations: when a jaxtyping array has one dimension,
-    # include a leading space, e.g. Float[np.ndarray, " mesh"], so that it throws
-    # F722 (like a higher-D array) rather than F821 (which is sometimes a useful
-    # error).
+    # Ruff parses jaxtyping shape strings as code, so "sample mesh" raises
+    # forward-annotation-syntax-error. Valid-Python strings ("mesh", "...") would
+    # instead raise undefined-name and quoted-annotation, and the
+    # quoted-annotation autofix breaks them. Add a leading space (" mesh", " ...")
+    # to force forward-annotation-syntax-error; jaxtyping ignores the whitespace.
     # https://docs.kidger.site/jaxtyping/faq/#flake8-or-ruff-are-throwing-an-error
-    "F722",
-    # UP037 (quoted-annotation removal) strips the quotes from 1D jaxtyping shape
-    # strings (e.g. Float[np.ndarray, " sigma"]) when
-    # `from __future__ import annotations` is active, which breaks the leading-space
-    # convention above.
-    "UP037",
+    "forward-annotation-syntax-error",  # F722
 ]
 
 [tool.versioningit]
