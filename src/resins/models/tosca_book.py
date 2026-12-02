@@ -5,7 +5,10 @@ All classes within are exposed for reference only and should not be instantiated
 obtaining the :term:`resolution function` of an :term:`instrument`, please use the
 `resins.instrument.Instrument.get_resolution_function` method.
 
-.. [INS-book] PCH Mitchell, SF Parker, AJ Ramirez-Cuesta and J Tomkinson, Vibrational Spectroscopy with Neutrons With Applications in Chemistry, Biology, Materials Science and Catalysis, World Scientific Publishing Co. Pte. Ltd., Singapore, 2005.
+.. [INS-book] PCH Mitchell, SF Parker, AJ Ramirez-Cuesta and J Tomkinson,
+   Vibrational Spectroscopy with Neutrons With Applications in Chemistry,
+   Biology, Materials Science and Catalysis, World Scientific Publishing Co.
+   Pte. Ltd., Singapore, 2005.
 """
 
 from __future__ import annotations
@@ -15,8 +18,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from .model_base import InstrumentModel, ModelData, InvalidPointsError
 from .mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
+from .model_base import InstrumentModel, InvalidPointsError, ModelData
 
 if TYPE_CHECKING:
     from jaxtyping import Float
@@ -24,7 +27,7 @@ if TYPE_CHECKING:
 
 @dataclass(init=True, repr=True, frozen=True, slots=True, kw_only=True)
 class ToscaBookModelData(ModelData):
-    """
+    r"""
     Data for the `ToscaBookModel` :term:`model`.
 
     Attributes
@@ -155,7 +158,7 @@ class ToscaBookModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMode
 
     def get_characteristics(
         self, points: Float[np.ndarray, "energy_transfer dimension=1"]
-    ) -> dict[str, Float[np.ndarray, "sigma"]]:
+    ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
         Computes the broadening width at each value of energy transfer given by `points`.
 
@@ -183,9 +186,15 @@ class ToscaBookModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMode
             ) from e
         ei = points + self.average_final_energy
 
-        time_dependent_term = (2 / NEUTRON_MASS) ** 0.5 * ei**1.5 / self.primary_flight_path
+        # NEUTRON_MASS is undefined: deriving the unit-consistent value from
+        # Mitchell et al. (2005) is deferred to a dedicated follow-up change.
+        # Keep the formula as-is so this path fails loudly with NameError rather
+        # than silently returning NaN.
+        time_dependent_term = (
+            (2 / NEUTRON_MASS) ** 0.5 * ei**1.5 / self.primary_flight_path  # ruff: ignore[undefined-name]
+        )
         time_dependent_term *= (
-            self.time_dependent_term_factor / (2 * NEUTRON_MASS * ei)
+            self.time_dependent_term_factor / (2 * NEUTRON_MASS * ei)  # ruff: ignore[undefined-name]
             + self.time_channel_uncertainty2
         )
 

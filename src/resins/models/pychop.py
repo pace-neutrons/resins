@@ -21,22 +21,17 @@ obtaining the :term:`resolution function` of an :term:`instrument`, please use t
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
 from copy import deepcopy
+from dataclasses import dataclass
 from math import erf
-from typing import Optional, TYPE_CHECKING, Union
-
-try:
-    from typing import NotRequired, TypedDict
-except ImportError:
-    from typing_extensions import NotRequired, TypedDict
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 import numpy as np
 from numpy.polynomial.polynomial import Polynomial
 from scipy.interpolate import interp1d
 
-from .model_base import InstrumentModel, ModelData, InvalidInputError, InvalidPointsError
 from .mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
+from .model_base import InstrumentModel, InvalidInputError, InvalidPointsError, ModelData
 
 if TYPE_CHECKING:
     from jaxtyping import Float
@@ -135,7 +130,8 @@ class PyChopModelDataFermi(PyChopModelData):
         A matrix mapping the relationship between the user-provided parameter ``chopper_frequency``
         to the frequency of each :term:`chopper` in the :term:`instrument`.
     choppers
-        Data for each :term:`chopper` in the :term:`instrument`. See `FermiChopper` and `DiskChopper` for more info.
+        Data for each :term:`chopper` in the :term:`instrument`. See `FermiChopper` and
+        `DiskChopper` for more info.
     moderator
         Data for the :term:`moderator`. See `Moderator` for more info.
     detector
@@ -262,12 +258,12 @@ class DiskChopper(TypedDict):
     distance: float
     nslot: int
     slot_width: float
-    slot_ang_pos: Union[list[float], None]
+    slot_ang_pos: list[float] | None
     guide_width: float
     radius: float
     num_disk: int
     is_phase_independent: bool
-    default_phase: Union[int, str]
+    default_phase: int | str
 
 
 class Sample(TypedDict):
@@ -383,7 +379,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
 
     def get_characteristics(
         self, points: Float[np.ndarray, "energy_transfer dimension=1"]
-    ) -> dict[str, Float[np.ndarray, "sigma"]]:
+    ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
         Computes the broadening width at each value of energy transfer given by `points`.
 
@@ -461,7 +457,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
     @classmethod
     def _precompute_resolution(
         cls, model_data: PyChopModelData, e_init: float, chopper_frequencies: list[int]
-    ) -> tuple[Float[np.ndarray, "frequency"], Float[np.ndarray, "resolution"]]:
+    ) -> tuple[Float[np.ndarray, " frequency"], Float[np.ndarray, " resolution"]]:
         """
         Calculates the resolution on a coarse grid.
 
@@ -503,8 +499,8 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         model_data: PyChopModelData,
         e_init: float,
         chopper_frequencies: list[int],
-        fake_frequencies: Float[np.ndarray, "frequency"],
-    ) -> Float[np.ndarray, "resolution"]:
+        fake_frequencies: Float[np.ndarray, " frequency"],
+    ) -> Float[np.ndarray, " resolution"]:
         """
         Calculates the time squared FWHM in s^2 at the sample for all components.
 
@@ -538,7 +534,8 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         tsq_moderator = cls._get_moderator_width_squared(model_data.moderator, e_init)
         tsq_chopper = cls._get_chopper_width_squared(model_data, e_init, chopper_frequencies)
 
-        # For Disk chopper spectrometers, the opening times of the first chopper can be the effective moderator time
+        # For Disk chopper spectrometers, the opening times of the first chopper can be the
+        # effective moderator time
         if tsq_chopper[1] is not None:
             frac_dist = 1 - (xm / x0)
             tsmeff = tsq_moderator * frac_dist**2  # Effective moderator time at first chopper
@@ -591,8 +588,6 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
             tsq_sample = sample_factor**2 * cls._get_sample_width_squared(model_data.sample)
             vsq_van += tsq_sample
 
-        # return vsq_van, tsq_moderator, tsq_chopper, tsq_jit, tsq_aperture, tsq_detector, tsq_sample
-        # return vsq_van, tsq_moderator, tsq_chopper, tsq_jit, tsq_aperture
         return vsq_van
 
     @classmethod
@@ -783,9 +778,9 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
     def _get_detector_width_squared(
         cls,
         detector_data: Detector,
-        fake_frequencies: Float[np.ndarray, "frequency"],
+        fake_frequencies: Float[np.ndarray, " frequency"],
         e_init: float,
-    ) -> Float[np.ndarray, "detector_width_squared"]:
+    ) -> Float[np.ndarray, " detector_width_squared"]:
         """
         Calculates the detector contribution to the resolution squared, in FWHM.
 
@@ -830,7 +825,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
             return cls._get_he_detector_width_squared(alf) * reff**2 * SIGMA2FWHMSQ
 
     @staticmethod
-    def _get_he_detector_width_squared(alf: Float[np.ndarray, "ALF"]) -> Float[np.ndarray, "VX"]:
+    def _get_he_detector_width_squared(alf: Float[np.ndarray, " ALF"]) -> Float[np.ndarray, " VX"]:
         """
         Calculates the helium detector contribution to the resolution squared, in FWHM.
 
@@ -952,29 +947,6 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         scaling_factor = 0.125 if sample_data["type"] == 2 else 1 / 12
         return sample_data["width"] ** 2 * scaling_factor * SIGMA2FWHMSQ
 
-    # def _create_tau_resolution(self, model: str,
-    #                           setting: list[str],
-    #                           e_init: float,
-    #                           chopper_frequency: float
-    #                            ) -> Callable[[Float[np.ndarray, 'frequencies']], Float[np.ndarray, 'sigma']]:
-    #     model_data = self.models[model]['parameters']
-    #
-    #     tsq_moderator = self.get_moderator_width(params['measured_width'], e_init, params['imod']) ** 2
-    #     tsq_chopper = self.get_chopper_width_squared(setting, True, e_init, chopper_frequency)
-    #
-    #     l0 = self.constants['Fermi']['distance']
-    #     l1 = self.constants['d_chopper_sample']
-    #     l2 = self.constants['d_sample_detector']
-    #
-    #     def resolution(frequencies: Float[np.ndarray, 'frequencies']) -> Float[np.ndarray, 'sigma']:
-    #         e_final = frequencies - e_init
-    #         energy_term = (e_final / e_init) ** 1.5
-    #
-    #         term1 = (1 + (l0 + l1) / l2 * energy_term) ** 2
-    #         term2 = (1 + l1 / l2 * energy_term) ** 2
-    #
-    #     return resolution
-
 
 class PyChopModelFermi(PyChopModel):
     """
@@ -985,7 +957,8 @@ class PyChopModelFermi(PyChopModel):
     output :term:`model` being a Gaussian. This is done by computing the contribution of each part
     of the :term:`instrument` to the :term:`resolution function`. However, this model calculates the
     :term:`resolution` on a coarse grid, and then fits a polynomial to the results - the
-    :term:`resolution` at the user-provided ``frequencies`` is obtained by evaluating the polynomial.
+    :term:`resolution` at the user-provided ``frequencies`` is obtained by evaluating the
+    polynomial.
 
     Parameters
     ----------
@@ -1028,8 +1001,8 @@ class PyChopModelFermi(PyChopModel):
     def __init__(
         self,
         model_data: PyChopModelDataFermi,
-        e_init: Optional[float] = None,
-        chopper_frequency: Optional[int] = None,
+        e_init: float | None = None,
+        chopper_frequency: int | None = None,
         fitting_order: int = 4,
     ):
         super().__init__(model_data)
@@ -1121,7 +1094,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
     @staticmethod
     def get_long_frequency(
         frequencies: list[int], model_data: PyChopModelDataNonFermi
-    ) -> Float[np.ndarray, "chopper_frequencies"]:
+    ) -> Float[np.ndarray, " chopper_frequencies"]:
         """
         Calculates the frequency of each chopper making up this instrument.
 
@@ -1151,7 +1124,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
     @classmethod
     def _get_chop_times(
         cls, model_data: PyChopModelDataNonFermi, e_init: float, chopper_frequency: list[int]
-    ) -> list[list[Float[np.ndarray, "times"]]]:
+    ) -> list[list[Float[np.ndarray, " times"]]]:
         """
         Calculates the chop times of the first and last choppers.
 
@@ -1322,13 +1295,15 @@ class PyChopModelCNCS(PyChopModelNonFermi):
     resolution_disk_frequency
         The frequency of the resolution disk chopper (chopper 4). If not provided, the
         default value for the particular version of the CNCS instrument will be used (see
-        `PyChopModelDataNonFermi.defaults`). Please note that the `resolution_disk_frequency` value must
-        be within the range allowed for the instrument (see `PyChopModelDataNonFermi.restrictions`).
+        `PyChopModelDataNonFermi.defaults`). Please note that the
+        `resolution_disk_frequency` value must be within the range allowed for the instrument (see
+        `PyChopModelDataNonFermi.restrictions`).
     fermi_frequency
         The frequency of the Fermi chopper (chopper 1). If not provided, the
         default value for the particular version of the CNCS instrument will be used
-        (see `PyChopModelDataNonFermi.defaults`). Please note that the `fermi_frequency` value must be
-        within the range allowed for the instrument (see `PyChopModelDataNonFermi.restrictions`).
+        (see `PyChopModelDataNonFermi.defaults`). Please note that the `fermi_frequency` value
+        must be within the range allowed for the instrument (see
+        `PyChopModelDataNonFermi.restrictions`).
     fitting_order
         The order of the polynomial used for fitting against the resolution.
 
@@ -1354,9 +1329,9 @@ class PyChopModelCNCS(PyChopModelNonFermi):
     def __init__(
         self,
         model_data: PyChopModelDataNonFermi,
-        e_init: Optional[float] = None,
-        resolution_disk_frequency: Optional[int] = None,
-        fermi_frequency: Optional[int] = None,
+        e_init: float | None = None,
+        resolution_disk_frequency: int | None = None,
+        fermi_frequency: int | None = None,
         fitting_order: int = 4,
     ):
         super().__init__(model_data)
@@ -1442,9 +1417,9 @@ class PyChopModelLET(PyChopModelNonFermi):
     def __init__(
         self,
         model_data: PyChopModelDataNonFermi,
-        e_init: Optional[float] = None,
-        resolution_frequency: Optional[int] = None,
-        pulse_remover_frequency: Optional[int] = None,
+        e_init: float | None = None,
+        resolution_frequency: int | None = None,
+        pulse_remover_frequency: int | None = None,
         fitting_order: int = 4,
     ):
         super().__init__(model_data)

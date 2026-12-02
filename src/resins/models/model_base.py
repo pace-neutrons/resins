@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, ClassVar, TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 
@@ -177,7 +177,7 @@ class InstrumentModel(ABC):
     @abstractmethod
     def get_characteristics(
         self, points: Float[np.ndarray, "sample dimension"]
-    ) -> dict[str, Float[np.ndarray, "sample"]]:
+    ) -> dict[str, Float[np.ndarray, " sample"]]:
         """
         Computes the characteristics of the broadening function at each point in [w, Q] space
         provided.
@@ -202,8 +202,8 @@ class InstrumentModel(ABC):
     def get_kernel(
         self,
         points: Float[np.ndarray, "sample dimension"],
-        *meshes: list[Float[np.ndarray, "mesh"]],
-    ) -> Float[np.ndarray, "..."]:
+        *meshes: list[Float[np.ndarray, " mesh"]],
+    ) -> Float[np.ndarray, " ..."]:
         """
         Computes the kernel centered on zero on the provided `meshes` at each point in [w, Q] space
         (`points`) provided.
@@ -235,8 +235,8 @@ class InstrumentModel(ABC):
     def get_peak(
         self,
         points: Float[np.ndarray, "sample dimension"],
-        *meshes: Float[np.ndarray, "mesh"],
-    ) -> Float[np.ndarray, "..."]:
+        *meshes: Float[np.ndarray, " mesh"],
+    ) -> Float[np.ndarray, " ..."]:
         """
         Computes the broadening peak on the provided `meshes` at each point in the [w, Q] space
         (`points`) provided, centered on that point.
@@ -268,9 +268,9 @@ class InstrumentModel(ABC):
     def broaden(
         self,
         points: Float[np.ndarray, "sample dimension"],
-        data: Float[np.ndarray, "data"],
-        *meshes: Float[np.ndarray, "mesh"],
-    ) -> Float[np.ndarray, "..."]:
+        data: Float[np.ndarray, " data"],
+        *meshes: Float[np.ndarray, " mesh"],
+    ) -> Float[np.ndarray, " ..."]:
         """
         Broadens the `data` on the `meshes`.
 
@@ -301,9 +301,9 @@ class InstrumentModel(ABC):
     def __call__(
         self,
         points: Float[np.ndarray, "sample dimension"],
-        data: Float[np.ndarray, "data"],
-        *meshes: Float[np.ndarray, "mesh"],
-    ) -> Float[np.ndarray, "..."]:
+        data: Float[np.ndarray, " data"],
+        *meshes: Float[np.ndarray, " mesh"],
+    ) -> Float[np.ndarray, " ..."]:
         """
         Broadens the `data` on the `meshes`.
 

@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 from scipy.stats import cauchy, trapezoid, triang, uniform
 
-from .model_base import InstrumentModel, ModelData
 from .mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
+from .model_base import InstrumentModel, ModelData
 
 if TYPE_CHECKING:
     from jaxtyping import Float
@@ -140,7 +140,8 @@ class GenericBoxcar1DModel(StaticSnappedPeaksMixin, SimpleBroaden1DMixin, Instru
         Returns
         -------
         characteristics
-            The characteristics of the broadening function, i.e. the Boxcar width in meV and derived standard deviation (sigma).
+            The characteristics of the broadening function, i.e. the Boxcar width in meV and
+            derived standard deviation (sigma).
         """
         characteristics = {"width": np.full(self.width, len(points))}
         characteristics["sigma"] = characteristics["width"] * np.sqrt(1 / 12)
@@ -483,8 +484,8 @@ class GenericLorentzian1DModel(SimpleBroaden1DMixin, InstrumentModel):
     model_data
         The data associated with the model for a given version of a given instrument.
     fwhm
-        The width (in Full-Width Half-Maximum) of the Lorentzian function. This width is used for all
-        values of [w, Q].
+        The width (in Full-Width Half-Maximum) of the Lorentzian function. This width is used for
+        all values of [w, Q].
 
     Attributes
     ----------
@@ -494,8 +495,8 @@ class GenericLorentzian1DModel(SimpleBroaden1DMixin, InstrumentModel):
     data_class
         Reference to the `ModelData` type.
     fwhm
-        The width (in Full-Width Half-Maximum) of the Lorentzian function. This width is used for all
-        values of [w, Q].
+        The width (in Full-Width Half-Maximum) of the Lorentzian function. This width is used for
+        all values of [w, Q].
     citation
 
     Warnings

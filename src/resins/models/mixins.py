@@ -17,6 +17,7 @@ from scipy.stats import norm
 
 if TYPE_CHECKING:
     from jaxtyping import Float
+
     from .model_base import InstrumentModel
 
 
@@ -39,7 +40,7 @@ class GaussianKernel1DMixin:
     def get_kernel(
         self,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, "mesh"],
+        mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
         Computes the Gaussian kernel centered on zero on the provided `mesh` at each (energy
@@ -65,9 +66,9 @@ class GaussianKernel1DMixin:
     def get_peak(
         self,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, "mesh"],
+        mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
-        """
+        r"""
         Computes the Gaussian broadening peak on the provided `mesh` at each (energy transfer or
         momentum scalar) point in `points`.
 
@@ -92,8 +93,8 @@ class GaussianKernel1DMixin:
     def _get_kernel(
         self: InstrumentModel,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, "mesh"],
-        displacement: float | Float[np.ndarray, "sample"] = 0.0,
+        mesh: Float[np.ndarray, " mesh"],
+        displacement: float | Float[np.ndarray, " sample"] = 0.0,
     ) -> Float[np.ndarray, "sample mesh"]:
         """Computes the kernel using the specified `displacement`."""
         new_mesh = np.zeros((len(points), len(mesh)))
@@ -119,9 +120,9 @@ class SimpleBroaden1DMixin:
     def broaden(
         self: InstrumentModel,
         points: Float[np.ndarray, "sample dimension=1"],
-        data: Float[np.ndarray, "data"],
-        mesh: Float[np.ndarray, "mesh"],
-    ) -> Float[np.ndarray, "spectrum"]:
+        data: Float[np.ndarray, " data"],
+        mesh: Float[np.ndarray, " mesh"],
+    ) -> Float[np.ndarray, " spectrum"]:
         """
         Broadens the `data` on the full `mesh` using the straightforward scheme.
 

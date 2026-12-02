@@ -7,11 +7,12 @@ name = "resins"
 dynamic = ["version"]
 authors = [
     {name = "Rastislav Turanyi", email = "rastislav.turanyi@stfc.ac.uk"},
+    {name = "Adam J. Jackson", email = "adam.jackson@stfc.ac.uk"},
 ]
 maintainers = [
-    {name = "Rastislav Turanyi", email = "rastislav.turanyi@stfc.ac.uk"},
+    {name = "Adam J. Jackson", email = "adam.jackson@stfc.ac.uk"},
 ]
-description = "Python library for working with resolution functions of neutron instruments "
+description = "Python library for working with resolution functions of neutron instruments"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
@@ -37,15 +38,13 @@ dependencies = [
     "PyYAML >= 6.0.2",
     "numpy >= 2.1.0",
     "scipy >= 1.13.1",
-    "typing_extensions >= 4.5.0",
-]
-
-[project.optional-dependencies]
-dev = [
-    "jaxtyping >= 0.2.34"
 ]
 
 [dependency-groups]
+dev = [
+    {include-group = "lint"},
+    {include-group = "test"},
+]
 lint = [
     "ruff ~= 0.17.6",
 ]
@@ -78,29 +77,40 @@ where =  ["src"]
 resins = ["instrument_data/*.yaml"]
 
 [tool.pytest.ini_options]
-# dev/ holds developer scripts (their tests need the dev extra) and dev/reference/ has its own
-# environment; the routine suite is tests/.
 testpaths = ["tests"]
 # An empty parametrize set (e.g. a loader that finds no data files) fails collection
 # instead of silently skipping.
 empty_parameter_set_mark = "fail_at_collect"
 
 [tool.ruff]
-# Pin the Ruff version so that preview rules and defaults stay stable (see
-# required-version, which makes Ruff refuse to run if the version drifts).
 required-version = ">=0.17.6,<0.18"
 line-length = 100
-target-version = "py311"
 
 [tool.ruff.lint]
-# When jaxtyping array with one dimension, include a leading space
-# e.g. Float[np.ndarray, " mesh"]
-# in order to throw F722 (like a higher-D array) rather than F821
-# (which is sometimes a useful error).
-# https://docs.kidger.site/jaxtyping/faq/#flake8-or-ruff-are-throwing-an-error
+# Greek letters used as physics notation in docstrings (σ = standard deviation).
+allowed-confusables = ["σ"]
+
+preview = true
+explicit-preview-rules = true
+# Explicit `select` so that Ruff upgrades cannot silently change the enabled rules.
+select = [
+    "E",   # pycodestyle errors
+    "F",   # Pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # isort
+    "UP",  # pyupgrade
+    "FA",  # flake8-future-annotations
+    "YTT", # flake8-2020
+]
 
 ignore = [
-        "F722"  # Caused by jaxtyping annotations.
+    # Ruff parses jaxtyping shape strings as code, so "sample mesh" raises
+    # forward-annotation-syntax-error. Valid-Python strings ("mesh", "...") would
+    # instead raise undefined-name and quoted-annotation, and the
+    # quoted-annotation autofix breaks them. Add a leading space (" mesh", " ...")
+    # to force forward-annotation-syntax-error; jaxtyping ignores the whitespace.
+    # https://docs.kidger.site/jaxtyping/faq/#flake8-or-ruff-are-throwing-an-error
+    "forward-annotation-syntax-error",  # F722
 ]
 
 [tool.versioningit]

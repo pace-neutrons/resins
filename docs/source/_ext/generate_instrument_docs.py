@@ -1,10 +1,10 @@
 import inspect
 import os
+
 import yaml
 
-from resins.instrument import Instrument, INSTRUMENT_MAP
+from resins.instrument import INSTRUMENT_MAP, Instrument
 from resins.models import MODELS
-
 
 OUT_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
@@ -24,7 +24,7 @@ def main():
     for instrument_name in instruments:
         file, _ = Instrument._get_file(instrument_name)
 
-        with open(file, "r") as f:
+        with open(file) as f:
             data = yaml.safe_load(f)
 
         out_path = os.path.join(OUT_DIR, f"{data['name'].lower()}-auto.rst")
@@ -196,7 +196,7 @@ def generate_data_section(data: dict, target_role: str = ":iref:target:"):
 
             out += add_parameters(model_data["parameters"], 24)
 
-            out += " " * 20 + f"configurations:"
+            out += " " * 20 + "configurations:"
 
             if not model_data["configurations"]:
                 out += " {}\n"

@@ -18,7 +18,7 @@ from collections import Counter
 from pathlib import Path
 
 import cases
-import mantid  # noqa: F401  (puts Mantid's bundled pychop on sys.path)
+import mantid  # ruff: ignore[unused-import]  (puts Mantid's bundled pychop on sys.path)
 import numpy as np
 from cases import Outcome
 from common import (

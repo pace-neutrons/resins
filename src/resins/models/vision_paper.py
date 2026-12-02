@@ -15,8 +15,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from .model_base import InstrumentModel, ModelData, InvalidPointsError
 from .mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
+from .model_base import InstrumentModel, InvalidPointsError, ModelData
 
 if TYPE_CHECKING:
     from jaxtyping import Float
@@ -134,7 +134,7 @@ class VisionPaperModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMo
 
     def get_characteristics(
         self, points: Float[np.ndarray, "energy_transfer dimension=1"]
-    ) -> dict[str, Float[np.ndarray, "sigma"]]:
+    ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
         Computes the broadening width at each value of energy transfer given by `points`.
 

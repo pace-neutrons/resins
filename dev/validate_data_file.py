@@ -358,7 +358,7 @@ def main(
     for path in paths:
         logger.info(path)
 
-        with open(path, "r") as fd:
+        with open(path) as fd:
             data = yaml.safe_load(fd)
 
         if not skip_yaml:

@@ -17,7 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 # mantid must be imported first to populate sys.path with Mantid's bundled scripts
-import mantid  # noqa: F401
+import mantid  # ruff: ignore[unused-import]
 
 # isort: split
 

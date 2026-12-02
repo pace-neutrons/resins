@@ -16,18 +16,25 @@ from typing import TYPE_CHECKING
 
 from .ideal import (
     GenericBoxcar1DModel,
-    GenericTriangle1DModel,
-    GenericTrapezoid1DModel,
     GenericGaussian1DModel,
     GenericLorentzian1DModel,
+    GenericTrapezoid1DModel,
+    GenericTriangle1DModel,
 )
+from .panther_abins import PantherAbINSModel
 from .polynomial import (
     DiscontinuousPolynomialModel1D,
     FlooredPolynomialModel1D,
     PolynomialModel1D,
 )
-from .panther_abins import PantherAbINSModel
-from .pychop import PyChopModelFermi, PyChopModelNonFermi, PyChopModelCNCS, PyChopModelLET
+from .pychop import (
+    PyChopModelCNCS,
+    PyChopModelFermi,
+    PyChopModelLET,
+)
+from .pychop import (
+    PyChopModelNonFermi as PyChopModelNonFermi,
+)
 from .tosca_book import ToscaBookModel
 from .vision_paper import VisionPaperModel
 
