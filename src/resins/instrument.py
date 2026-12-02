@@ -22,9 +22,7 @@ if TYPE_CHECKING:
 
     from .models.model_base import InstrumentModel, ModelData
 
-# A single model option value: either a scalar or a mapping of scalars.
 ModelOptionValue = str | dict[str, float | int | str | list[float] | dict]
-# All data for one model: option name -> value(s).
 ModelOptionsDict = dict[
     str, ModelOptionValue | dict[str, dict[str, float | int | str | list[float]]]
 ]
