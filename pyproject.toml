@@ -90,6 +90,10 @@ line-length = 100
 [tool.ruff.lint]
 # Greek letters used as physics notation in docstrings (σ = standard deviation).
 allowed-confusables = ["σ"]
+# Enable preview rules so suppression comments can use full rule names.
+preview = true
+# Only activate preview rules that are explicitly selected; `select` stays literal.
+explicit-preview-rules = true
 # Explicit `select` so that Ruff upgrades cannot silently change the enabled rules.
 select = [
     "E",   # pycodestyle errors

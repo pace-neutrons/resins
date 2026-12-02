@@ -31,7 +31,7 @@ import yaml
 ABS_DELTA = 0.1
 
 
-class Outcome(str, Enum):  # noqa: UP042 -- (str, Enum) kept for Python 3.10 (mantid611 env)
+class Outcome(str, Enum):  # ruff: ignore[replace-str-enum] -- kept for Python 3.10 (mantid611 env)
     """Expected outcome for a reference case.
 
     Implemented as ``(str, Enum)`` with explicit ``__str__`` to provide

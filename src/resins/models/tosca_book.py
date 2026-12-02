@@ -191,10 +191,10 @@ class ToscaBookModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMode
         # Keep the formula as-is so this path fails loudly with NameError rather
         # than silently returning NaN.
         time_dependent_term = (
-            (2 / NEUTRON_MASS) ** 0.5 * ei**1.5 / self.primary_flight_path  # noqa: F821
+            (2 / NEUTRON_MASS) ** 0.5 * ei**1.5 / self.primary_flight_path  # ruff: ignore[undefined-name]
         )
         time_dependent_term *= (
-            self.time_dependent_term_factor / (2 * NEUTRON_MASS * ei)  # noqa: F821
+            self.time_dependent_term_factor / (2 * NEUTRON_MASS * ei)  # ruff: ignore[undefined-name]
             + self.time_channel_uncertainty2
         )
 
