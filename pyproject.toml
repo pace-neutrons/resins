@@ -47,7 +47,6 @@ dev = [
     {include-group = "test"},
 ]
 lint = [
-    "jaxtyping >= 0.2.34",
     "ruff ~= 0.17.6",
 ]
 test = [
@@ -89,6 +88,8 @@ required-version = ">=0.17.6,<0.18"
 line-length = 100
 
 [tool.ruff.lint]
+# Greek letters used as physics notation in docstrings (σ = standard deviation).
+allowed-confusables = ["σ"]
 # Explicit `select` so that Ruff upgrades cannot silently change the enabled rules.
 select = [
     "E",   # pycodestyle errors
