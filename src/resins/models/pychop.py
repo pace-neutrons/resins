@@ -758,13 +758,24 @@ class PyChopModel(
             Distance between the aperture and the last chopper.
         d_moderator_first_chopper
             Distance between the moderator and the first chopper.
+
+        Raises
+        ------
+        ValueError
+            If `choppers` is empty.
         """
-        chopper_list = list(choppers.values())
-        last_chopper = chopper_list[-1]
+        match tuple(choppers.values()):
+            case [only_chopper]:
+                first_chopper = last_chopper = only_chopper
+            case [first_chopper, *_, last_chopper]:
+                pass
+            case _:
+                raise ValueError("Expected at least one chopper")
+
         mod_chop = last_chopper["distance"]
         ap_chop = last_chopper.get("aperture_distance", mod_chop)
 
-        return mod_chop, ap_chop, chopper_list[0]["distance"]
+        return mod_chop, ap_chop, first_chopper["distance"]
 
     @classmethod
     def _get_detector_width_squared(
