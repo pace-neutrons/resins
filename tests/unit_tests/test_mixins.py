@@ -5,7 +5,7 @@ from numpy.testing import assert_allclose
 
 from resins.models.mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
 
-DATA_DIR = Path(__file__).resolve().parent / "data"
+DATA_DIR = Path(__file__).with_name("data")
 
 
 class MockModelLinearWidth(GaussianKernel1DMixin):
