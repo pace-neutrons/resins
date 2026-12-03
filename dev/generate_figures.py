@@ -29,7 +29,7 @@ def boxcar_demo() -> None:
 
     fig, axes = plt.subplots(nrows=len(spacings), sharex=True, figsize=(4, 4))
 
-    for spacing, ax in zip(spacings, axes):
+    for spacing, ax in zip(spacings, axes, strict=True):
         x = np.arange(*x_range, spacing)
         y = (
             Instrument.from_default("IDEAL")
@@ -86,7 +86,7 @@ def triangle_demo() -> None:
         .get_peak(np.array(peak_positions)[:, None], mesh=peak_mesh)
     )
 
-    for position, peak, color in zip(peak_positions, y, ["C0", "C1", "C2"]):
+    for position, peak, color in zip(peak_positions, y, ["C0", "C1", "C2"], strict=True):
         axes[1].plot(peak_mesh, peak, "o-", color=color, label=f"Position: {position}")
         axes[1].axvline(position, color=color, linestyle="--")
 

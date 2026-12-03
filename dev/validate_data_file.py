@@ -130,7 +130,7 @@ def validate_models_dict(models_dict: dict, header: str) -> None:
                             f'in its name, i.e. be without e.g. "_v1".'
                         )
                     else:
-                        warnings.warn(
+                        warnings.warn(  # ruff: ignore[no-explicit-stacklevel] -- location is in the message
                             f"{header} the name of a model that points to a concrete "
                             f"(versioned) model should not normally end with an _integer",
                             Warning,
@@ -166,7 +166,7 @@ def validate_models_dict(models_dict: dict, header: str) -> None:
                     f"{header} does not end in an integer - a versioned model "
                     f'must end in a version number (e.g. "_v1") where the number '
                     f"is an integer."
-                )
+                ) from None
 
             validate_model(model_value, header)
         else:
@@ -313,7 +313,9 @@ def validate_with_resins(data: dict) -> None:
             ]
 
             for combination in product(*options):
-                kwargs = {config: option for config, option in zip(configs, combination)}
+                kwargs = {
+                    config: option for config, option in zip(configs, combination, strict=True)
+                }
                 try:
                     instrument.get_model_data(model_name=model, **kwargs)
                 except Exception as e:

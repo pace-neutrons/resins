@@ -421,7 +421,9 @@ def test_get_model_signature(instrument, mock_models, mocker):
     assert isinstance(actual, inspect.Signature)
     assert actual.return_annotation == MockModel
 
-    for exp_name, exp_ann, exp_def in zip(expected_names, expected_annotations, expected_defaults):
+    for exp_name, exp_ann, exp_def in zip(
+        expected_names, expected_annotations, expected_defaults, strict=True
+    ):
         assert actual.parameters[exp_name].name == exp_name
         assert actual.parameters[exp_name].annotation == exp_ann
         assert actual.parameters[exp_name].default == exp_def

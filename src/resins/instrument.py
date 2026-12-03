@@ -27,7 +27,7 @@ ModelOptionsDict: TypeAlias = dict[
     str, ModelOptionValue | dict[str, dict[str, float | int | str | list[float]]]
 ]
 
-INSTRUMENT_MAP: dict[str, tuple[str, None | str]] = {
+INSTRUMENT_MAP: dict[str, tuple[str, str | None]] = {
     "ARCS": ("arcs.yaml", None),
     "CNCS": ("cncs.yaml", None),
     "HYSPEC": ("hyspec.yaml", None),
@@ -47,8 +47,6 @@ INSTRUMENT_MAP: dict[str, tuple[str, None | str]] = {
 
 class InvalidInstrumentError(Exception):
     """An Exception representing an invalid user input for the :term:`instrument` name."""
-
-    pass
 
 
 class InvalidModelError(Exception):
@@ -185,8 +183,6 @@ class UnknownModelArgumentError(TypeError):
 class InvalidVersionError(Exception):
     """An Exception representing an invalid user input for the :term:`version`
     of an instrument."""
-
-    pass
 
 
 @dataclasses.dataclass(init=True, repr=True, frozen=True, slots=True)
@@ -366,7 +362,7 @@ class Instrument:
             raise InvalidVersionError(
                 f'"{version}" is not a valid version name. Only the following'
                 f" versions are supported for this instrument: {versions}"
-            )
+            ) from None
 
         return cls(
             data["name"],
@@ -455,7 +451,7 @@ class Instrument:
             raise InvalidInstrumentError(
                 f'"{instrument_name}" is not a valid instrument name. '
                 f"Only the following instruments are supported: {list(INSTRUMENT_MAP)}"
-            )
+            ) from None
 
         return str(importlib.resources.files("resins.instrument_data") / file_name), implied_version
 
@@ -623,7 +619,7 @@ class Instrument:
             try:
                 model = self._models[model]
             except KeyError:
-                raise InvalidModelError(model, self)
+                raise InvalidModelError(model, self) from None
 
         return model, model_name
 
@@ -1016,7 +1012,7 @@ class Instrument:
         try:
             configurations = configurations[configuration]
         except KeyError:
-            raise InvalidConfigurationError(configuration, model_name, self)
+            raise InvalidConfigurationError(configuration, model_name, self) from None
 
         return self._get_options(configurations)
 
@@ -1074,7 +1070,7 @@ class Instrument:
         try:
             configurations = configurations[configuration]
         except KeyError:
-            raise InvalidConfigurationError(configuration, model_name, self)
+            raise InvalidConfigurationError(configuration, model_name, self) from None
 
         return configurations["default_option"]
 

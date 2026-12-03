@@ -100,7 +100,7 @@ def _get_data(model_name: str, feature: Feature, case_name: str = ""):
         case Feature.BROADEN:
             result = model.broaden(params["points"], params["data"], params["mesh"])
         case _:
-            raise ValueError()
+            raise ValueError(f"Unknown feature: {feature}")
 
     return result, params["mesh"]
 
@@ -144,7 +144,7 @@ def test_bad_width_trapezoid():
     Same points should be "active" as base test, as shape reaches same
     points. However values are different as they are drawn from narrower PDF.
     """
-    result, mesh = _get_data("trapezoid", Feature.PEAK, case_name="bad_width_peak")
+    result, _ = _get_data("trapezoid", Feature.PEAK, case_name="bad_width_peak")
 
     ref = np.load(DATA_PATH / "_get_trapezoid_peak.npy")
 
@@ -156,9 +156,9 @@ def test_bad_width_trapezoid():
 
 
 def generate_data():
-    import matplotlib
+    import matplotlib as mpl
 
-    matplotlib.use("AGG")
+    mpl.use("AGG")
     import matplotlib.pyplot as plt
 
     DATA_PATH.mkdir(exist_ok=True)

@@ -101,6 +101,26 @@ select = [
     "UP",  # pyupgrade
     "FA",  # flake8-future-annotations
     "YTT", # flake8-2020
+    "B",   # flake8-bugbear
+    "A",   # flake8-builtins
+    "PIE", # flake8-pie
+    "ISC", # flake8-implicit-str-concat
+    "ICN", # flake8-import-conventions
+    "RSE", # flake8-raise
+    "PGH", # pygrep-hooks
+    "T10", # flake8-debugger
+    "EXE", # flake8-executable
+    "LOG", # flake8-logging
+    "G",   # flake8-logging-format
+    "ASYNC", # flake8-async
+    "INT", # flake8-gettext
+    "S",   # flake8-bandit
+    "BLE", # flake8-blind-except
+    "SLOT", # flake8-slots
+    "TID", # flake8-tidy-imports
+    "Q",   # flake8-quotes
+    "COM", # flake8-commas
+    "RUF", # Ruff-specific rules
 ]
 
 ignore = [
@@ -110,8 +130,17 @@ ignore = [
     # quoted-annotation autofix breaks them. Add a leading space (" mesh", " ...")
     # to force forward-annotation-syntax-error; jaxtyping ignores the whitespace.
     # https://docs.kidger.site/jaxtyping/faq/#flake8-or-ruff-are-throwing-an-error
-    "forward-annotation-syntax-error",  # F722
+    "forward-annotation-syntax-error", # F722
+    # Formatter-owned: `ruff format` inserts the trailing commas this rule
+    # demands, so enabling it only fights the formatter (and is superseded by it).
+    "missing-trailing-comma", # COM812
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Sphinx defines `copyright` as a required module-level string in conf.py.
+"docs/source/conf.py" = ["builtin-variable-shadowing"] # A001
+# Typical use of `assert` with pytest.
+"tests/**" = ["assert"] # S101
 
 [tool.versioningit]
 # Fallback for environments without usable Git metadata (e.g. an unpacked sdist,

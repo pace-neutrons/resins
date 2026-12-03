@@ -49,9 +49,15 @@ def mantid_version() -> str:
 
 def resins_commit() -> str:
     """Commit of the resins checkout whose instrument YAML was read, or "unknown"."""
+    # Suppressed two Bandit (i.e. security) rules here:
+    # - subprocess-without-shell-equals-true (S603): the argv is a literal and no
+    #   shell is involved, so no untrusted input can reach the call.
+    # - start-process-with-partial-path (S607): resolving `git` from PATH rather
+    #   than hardcoded absolute path is required for portability.
+
     try:
-        out = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+        out = subprocess.run(  # ruff: ignore[subprocess-without-shell-equals-true]
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],  # ruff: ignore[start-process-with-partial-path]
             capture_output=True,
             text=True,
             check=True,

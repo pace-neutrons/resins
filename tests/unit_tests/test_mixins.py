@@ -71,9 +71,9 @@ def test_broaden_simple():
 
 
 def generate_data():
-    import matplotlib
+    import matplotlib as mpl
 
-    matplotlib.use("TkAgg")
+    mpl.use("TkAgg")
     import matplotlib.pyplot as plt
 
     for func in [_get_kernel_gaussian1d, _get_peak_gaussian1d, _broaden_simple]:
