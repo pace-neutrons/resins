@@ -53,7 +53,7 @@ class StaticSnappedPeaksMixin:
             x M array where N is the length of ``points`` (i.e. number of ω values) and M is the
             length of the ``mesh`` array.
         """
-        if points.shape[0] != points.size:
+        if points.shape != (points.size, 1):
             raise AssertionError(f"`points` must be an Nx1 array, got shape {points.shape}")
         if mesh.ndim != 1:
             raise AssertionError(f"`mesh` must be a 1D array, got {mesh.ndim} dimensions")
