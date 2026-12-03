@@ -76,7 +76,7 @@ class StaticSnappedPeaksMixin:
 
         positions = np.searchsorted(mesh, points.flatten() - bin_width * 0.5)
         for i, position in enumerate(positions):
-output[i, position : (position + kernel_length)] = kernel
+            output[i, position : (position + kernel_length)] = kernel
 
         return output[:, (mesh_length - 1) : (2 * mesh_length - 1)]
 
