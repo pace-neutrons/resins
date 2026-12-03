@@ -353,10 +353,10 @@ def main(
     skip_resins
         If True, disables file validation by ResINS
     """
-    for path in paths:
+    for path in map(Path, paths):
         logger.info(path)
 
-        with Path(path).open() as fd:
+        with path.open() as fd:
             data = yaml.safe_load(fd)
 
         if not skip_yaml:
