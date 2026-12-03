@@ -17,8 +17,6 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for instrument_name in instruments:
-        # Reuse the loader Instrument itself uses, so the docs show exactly the
-        # YAML file that a real `Instrument` would resolve for this name.
         file, _ = Instrument._get_file(instrument_name)  # ruff: ignore[private-member-access]
 
         with pathlib.Path(file).open() as f:

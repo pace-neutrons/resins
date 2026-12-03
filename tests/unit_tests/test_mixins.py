@@ -71,8 +71,7 @@ def test_broaden_simple():
 
 
 def generate_data():
-    # Both imports are deferred: `mpl.use()` must run before `pyplot` is imported,
-    # which is impossible with a module-level import.
+    # MPL is slow import, not needed for unit testing
     import matplotlib as mpl  # ruff: ignore[import-outside-top-level]
 
     mpl.use("TkAgg")
