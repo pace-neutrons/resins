@@ -100,7 +100,7 @@ def _get_data(model_name: str, feature: Feature, case_name: str = ""):
         case Feature.BROADEN:
             result = model.broaden(params["points"], params["data"], params["mesh"])
         case _:
-            raise ValueError
+            raise ValueError(f"Unknown feature: {feature}")
 
     return result, params["mesh"]
 
