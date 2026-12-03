@@ -182,9 +182,7 @@ class GenericBoxcar1DModel(StaticSnappedPeaksMixin, SimpleBroaden1DMixin, Instru
         kernel = uniform(loc=(-self.width / 2), scale=self.width).pdf(mesh)
         kernel /= np.trapezoid(kernel, mesh)
 
-        out_kernel = np.tile(kernel, (len(points), 1))
-
-        return out_kernel
+        return np.tile(kernel, (len(points), 1))
 
 
 class GenericTriangle1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, InstrumentModel):

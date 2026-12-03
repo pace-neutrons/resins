@@ -3,16 +3,16 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-import os
 import sys
+from pathlib import Path
 
 from packaging.version import Version
 
 import resins
 
-PATH = os.path.dirname(os.path.abspath(__file__))
+PATH = Path(__file__).resolve().parent
 
-sys.path.append(os.path.join(PATH, "_ext"))
+sys.path.append(str(PATH / "_ext"))
 
 from generate_instrument_docs import main  # ruff: ignore[module-import-not-at-top-of-file] -- needs _ext on sys.path first
 

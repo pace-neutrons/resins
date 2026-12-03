@@ -19,9 +19,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
-import numpy as np
-
 if TYPE_CHECKING:
+    import numpy as np
     from jaxtyping import Float
 
 
@@ -386,6 +385,14 @@ class InstrumentModel(ABC):
                 continue
 
             if isinstance(restriction, list):
+                if len(restriction) not in (2, 3):
+                    raise InvalidInputError(
+                        f'The restriction for the "{name}" setting is a list of '
+                        f"length {len(restriction)} ({restriction}). A list must "
+                        "have exactly 2 entries for a [start, stop] range or 3 "
+                        "entries for a [start, stop, step] range. Use a set for "
+                        "an explicit list of allowed values."
+                    )
                 if len(restriction) == 2:
                     if not restriction[0] <= setting <= restriction[1]:
                         raise InvalidInputError(

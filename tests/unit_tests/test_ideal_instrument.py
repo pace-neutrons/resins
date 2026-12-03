@@ -105,7 +105,7 @@ def _get_data(model_name: str, feature: Feature, case_name: str = ""):
     return result, params["mesh"]
 
 
-@pytest.mark.parametrize("name,feature", test_specs)
+@pytest.mark.parametrize(("name", "feature"), test_specs)
 def test_ideal_model(name: str, feature: Feature):
     result, _ = _get_data(name, feature)
     assert_allclose(result, np.load(DATA_PATH / f"_get_{name}_{feature}.npy"))

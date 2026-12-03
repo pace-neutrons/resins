@@ -1,11 +1,11 @@
-import os
+from pathlib import Path
 
 import numpy as np
 from numpy.testing import assert_allclose
 
 from resins.models.mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 class MockModelLinearWidth(GaussianKernel1DMixin):
@@ -38,7 +38,7 @@ def _get_kernel_gaussian1d():
 
 def test_get_kernel():
     result, _ = _get_kernel_gaussian1d()
-    assert_allclose(result, np.load(os.path.join(DATA_DIR, "_get_kernel_gaussian1d.npy")))
+    assert_allclose(result, np.load(DATA_DIR / "_get_kernel_gaussian1d.npy"))
 
 
 def _get_peak_gaussian1d():
@@ -51,15 +51,15 @@ def _get_peak_gaussian1d():
 
 def test_get_peak_gaussian1d():
     result, _ = _get_peak_gaussian1d()
-    assert_allclose(result, np.load(os.path.join(DATA_DIR, "_get_peak_gaussian1d.npy")))
+    assert_allclose(result, np.load(DATA_DIR / "_get_peak_gaussian1d.npy"))
 
 
 def _broaden_simple():
     omega_q = np.arange(0, 2000, 50)[:, np.newaxis]
     mesh = np.arange(-100, 2100, 0.25)
 
-    np.random.seed(42)
-    data = np.random.random(40)
+    rs = np.random.RandomState(42)  # fix without touching global RNG state
+    data = rs.random_sample(40)
     model = MockModel(np.arange(400, 8400, 200))
 
     return model.broaden(omega_q, data, mesh), mesh
@@ -67,7 +67,7 @@ def _broaden_simple():
 
 def test_broaden_simple():
     result, _ = _broaden_simple()
-    assert_allclose(result, np.load(os.path.join(DATA_DIR, "_broaden_simple.npy")))
+    assert_allclose(result, np.load(DATA_DIR / "_broaden_simple.npy"))
 
 
 def generate_data():
@@ -81,7 +81,7 @@ def generate_data():
         print(name)
 
         result, mesh = func()
-        np.save(os.path.join(DATA_DIR, name + ".npy"), result)
+        np.save(DATA_DIR / f"{name}.npy", result)
 
         fig, ax = plt.subplots()
         if len(np.shape(result)) == 1:
@@ -90,7 +90,7 @@ def generate_data():
             for row in result:
                 ax.plot(mesh, row)
 
-        fig.savefig(os.path.join(DATA_DIR, name + ".png"))
+        fig.savefig(DATA_DIR / f"{name}.png")
         plt.close(fig)
 
 

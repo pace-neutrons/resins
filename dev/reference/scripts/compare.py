@@ -20,13 +20,15 @@ from collections.abc import Hashable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 import numpy as np
 from cases import Outcome
 from common import BUILD_DATA, COMMITTED_DATA, load_config, load_npz
-from numpy.typing import NDArray
 from summary import data_files, print_size
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 RTOL = 1e-7
 ATOL = 1e-12  # absolute tolerance floor for values that are exactly zero or tiny
@@ -156,13 +158,11 @@ def _report_added_removed(
         return True
 
     report.append(f"    {kind} added: {len(added)}, removed: {len(removed)}")
-    for item in sorted(added, key=str)[:MAX_REPORTED_CASES]:
-        report.append(f"      + {item}")
+    report.extend(f"      + {item}" for item in sorted(added, key=str)[:MAX_REPORTED_CASES])
     if len(added) > MAX_REPORTED_CASES:
         report.append("      ...")
 
-    for item in sorted(removed, key=str)[:MAX_REPORTED_CASES]:
-        report.append(f"      - {item}")
+    report.extend(f"      - {item}" for item in sorted(removed, key=str)[:MAX_REPORTED_CASES])
     if len(removed) > MAX_REPORTED_CASES:
         report.append("      ...")
 
@@ -202,9 +202,12 @@ def _report_metadata_changes(
     new_meta: Mapping[str, Any], old_meta: Mapping[str, Any], report: list[str]
 ) -> None:
     """Report changes in key metadata fields (informational)."""
-    for field in ("mantid_version", "model_versions", "n_resolution_points"):
-        if new_meta.get(field) != old_meta.get(field):
-            report.append(f"    metadata {field}: {old_meta.get(field)} -> {new_meta.get(field)}")
+    fields = ("mantid_version", "model_versions", "n_resolution_points")
+    report.extend(
+        f"    metadata {field}: {old_meta.get(field)} -> {new_meta.get(field)}"
+        for field in fields
+        if new_meta.get(field) != old_meta.get(field)
+    )
 
 
 def compare_file(new_path: Path, old_path: Path, rtol: float) -> tuple[bool, list[str]]:

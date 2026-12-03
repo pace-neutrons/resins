@@ -63,10 +63,8 @@ def mock_models():
 
 @pytest.fixture(scope="module")
 def data():
-    with open(FAKE_YAML) as f:
-        data = yaml.safe_load(f)
-
-    return data
+    with Path(FAKE_YAML).open() as f:
+        return yaml.safe_load(f)
 
 
 @pytest.fixture(scope="module")
@@ -119,7 +117,7 @@ def patch_importlib_files(mocker):
 
     This is used to replace resins.instrument_data with test data
     """
-    mocker.patch("importlib.resources.files", lambda _: Path(TEST_DIR))
+    mocker.patch("importlib.resources.files", return_value=Path(TEST_DIR))
 
 
 @pytest.fixture
@@ -200,7 +198,8 @@ def test_from_default_default(data, patch_instrument_map, patch_importlib_files)
 
 
 @pytest.mark.parametrize(
-    "name,expected_path,implied_ver", [("TEST", FAKE_YAML, None), ("ALIAS", FAKE_YAML, "VERSION1")]
+    ("name", "expected_path", "implied_ver"),
+    [("TEST", FAKE_YAML, None), ("ALIAS", FAKE_YAML, "VERSION1")],
 )
 def test_get_file(name, expected_path, implied_ver, patch_instrument_map, patch_importlib_files):
     actual_path, actual_version = i.Instrument._get_file(name)
@@ -276,7 +275,7 @@ def test_get_resolution_function(instrument, version1_mock_v3_data_nondefault, m
 
 
 @pytest.mark.parametrize(
-    "kwargs,expected",
+    ("kwargs", "expected"),
     [
         ({"config3": "A"}, i.UnknownModelArgumentError),
         ({"config1": "Z"}, i.InvalidConfigurationError),
@@ -293,7 +292,7 @@ def test_get_resolution_function_invalid_kwargs(instrument, mock_models, mocker,
 
 
 @pytest.mark.parametrize(
-    "extra_kwargs,expected_names,expected_agreement",
+    ("extra_kwargs", "expected_names", "expected_agreement"),
     [
         ({"bogus": 2}, '"bogus"', "is not a configuration or setting"),
         ({"zeta": 2, "alpha": 3}, '"alpha", "zeta"', "are not configurations or settings"),
@@ -354,7 +353,7 @@ def test_unknown_model_argument_error_no_settings(instrument):
         version = instrument.version
 
         @staticmethod
-        def get_model_signature(model_name):
+        def get_model_signature(model_name):  # ruff: ignore[unused-static-method-argument]
             return signature
 
     error = i.UnknownModelArgumentError({"bogus"}, "mock_v3", SettingsFreeInstrument())

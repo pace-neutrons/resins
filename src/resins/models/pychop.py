@@ -539,7 +539,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
             frac_dist = 1 - (xm / x0)
             tsmeff = tsq_moderator * frac_dist**2  # Effective moderator time at first chopper
             x0 -= xm  # Propagate from first chopper, not from moderator (after rescaling tmod)
-            tsq_moderator = tsmeff if (tsq_chopper[1] > tsmeff) else tsq_chopper[1]
+            tsq_moderator = min(tsq_chopper[1], tsmeff)
 
         tsq_chopper = tsq_chopper[0]
         tanthm = np.tan(np.deg2rad(model_data.theta))
@@ -689,9 +689,9 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
             return (
                 np.array(mod_pars) * 1e-3 / 1.95 / (437.392 * np.sqrt(e_init)) ** 2 * SIGMA2FWHMSQ
             )
-        elif imod == 1:
+        if imod == 1:
             return PyChopModel._get_moderator_width_ikeda_carpenter(*mod_pars, e_init=e_init)
-        elif imod == 2:
+        if imod == 2:
             ei_sqrt = np.sqrt(e_init)
             delta_0, delta_G = mod_pars[0] * 1e-3, mod_pars[1] * 1e-3
 
@@ -700,10 +700,9 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
                 delta_0 *= func(e_init, scaling_parameters)
 
             return ((delta_0 + delta_G * ei_sqrt) / 1.96 / (437.392 * ei_sqrt)) ** 2 * SIGMA2FWHMSQ
-        elif imod == 3:
+        if imod == 3:
             return Polynomial(mod_pars)(np.sqrt(E2L / e_init)) ** 2 * 1e-12
-        else:
-            raise NotImplementedError
+        raise NotImplementedError
 
     @staticmethod
     def _get_moderator_width_ikeda_carpenter(
@@ -813,16 +812,15 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
 
         if detector_data["type"] == 1:
             raise NotImplementedError
-        else:
-            rad = detector_data["depth"] * 0.5
-            reff = rad * (1.0 - t2rad)
-            var = 2.0 * (rad * (1.0 - t2rad)) * (const * atms)
-            alf = var / wfs
+        rad = detector_data["depth"] * 0.5
+        reff = rad * (1.0 - t2rad)
+        var = 2.0 * (rad * (1.0 - t2rad)) * (const * atms)
+        alf = var / wfs
 
-            if np.any(alf < 0.0):
-                raise AssertionError("detector width is negative for some energies")
+        if np.any(alf < 0.0):
+            raise AssertionError("detector width is negative for some energies")
 
-            return cls._get_he_detector_width_squared(alf) * reff**2 * SIGMA2FWHMSQ
+        return cls._get_he_detector_width_squared(alf) * reff**2 * SIGMA2FWHMSQ
 
     @staticmethod
     def _get_he_detector_width_squared(alf: Float[np.ndarray, " ALF"]) -> Float[np.ndarray, " VX"]:
@@ -1061,7 +1059,7 @@ class PyChopModelFermi(PyChopModel):
                 f"{chopper_frequency} is not valid because the Fermi chopper "
                 f"has no transmission at these values."
             )
-        elif gamm <= 1.0:
+        if gamm <= 1.0:
             gsqr = (1.00 - (gamm**2) ** 2 / 10.00) / (1.00 - (gamm**2) / 6.00)
         else:
             groot = np.sqrt(gamm)
