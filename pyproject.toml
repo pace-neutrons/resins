@@ -177,8 +177,8 @@ ignore = [
 "src/resins/models/pychop.py" = ["line-contains-todo"] # FIX002
 # Non-public-API trees do not need full API docstring coverage.
 "{tests,dev,docs}/**" = [
-    "docstring-missing-returns",   # DOC201 -- not public API
-    "docstring-missing-exception", # DOC501 -- not public API
+    "docstring-missing-returns",   # DOC201
+    "docstring-missing-exception", # DOC501
     "undocumented-public-module",  # D100
     "undocumented-public-class",   # D101
     "undocumented-public-method",  # D102
