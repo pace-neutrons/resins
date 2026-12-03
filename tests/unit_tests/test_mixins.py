@@ -9,17 +9,18 @@ DATA_DIR = Path(__file__).with_name("data")
 
 
 class MockModelLinearWidth(GaussianKernel1DMixin):
-    def get_characteristics(self, omega_q):
-        return {"sigma": np.arange(1, len(omega_q) + 1)}
+    def get_characteristics(self, points):
+        return {"sigma": np.arange(1, len(points) + 1)}
 
 
 class MockModel(SimpleBroaden1DMixin):
     def __init__(self, idxs: list[int]):
         self.idxs = idxs
 
-    def get_peak(self, omega_q, mesh):
+    def get_peak(self, points, *meshes):
+        mesh = meshes[0]
         mesh_len = len(mesh)
-        omega_len = len(omega_q)
+        omega_len = len(points)
 
         new_mesh = np.zeros((omega_len, mesh_len))
         for i, idx in enumerate(self.idxs):
@@ -60,7 +61,7 @@ def _broaden_simple():
 
     rs = np.random.RandomState(42)
     data = rs.random_sample(40)
-    model = MockModel(np.arange(400, 8400, 200))
+    model = MockModel(np.arange(400, 8400, 200).tolist())
 
     return model.broaden(omega_q, data, mesh), mesh
 
@@ -72,10 +73,10 @@ def test_broaden_simple():
 
 def generate_data():
     # MPL is slow import, not needed for unit testing
-    import matplotlib as mpl  # ruff: ignore[import-outside-top-level]
+    import matplotlib as mpl  # ruff: ignore[import-outside-top-level]  # ty: ignore[import-not-found]
 
     mpl.use("TkAgg")
-    import matplotlib.pyplot as plt  # ruff: ignore[import-outside-top-level]
+    import matplotlib.pyplot as plt  # ruff: ignore[import-outside-top-level]  # ty: ignore[import-not-found]
 
     for func in [_get_kernel_gaussian1d, _get_peak_gaussian1d, _broaden_simple]:
         name = str(func.__name__)

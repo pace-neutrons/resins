@@ -212,7 +212,7 @@ extend-ignore-names = ["to_meV", "meV", "delta_G", "lam2TOF", "uSec", "chopVel",
 max-complexity = 15
 
 [tool.ty.src]
-include = ["src"]
+include = ["src", "tests"]
 
 [tool.versioningit]
 # Fallback for environments without usable Git metadata (e.g. an unpacked sdist,

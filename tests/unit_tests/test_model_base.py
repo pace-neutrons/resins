@@ -3,11 +3,11 @@ from typing import ClassVar
 
 import pytest
 
-from resins.models.model_base import InstrumentModel, InvalidInputError
+from resins.models.model_base import InstrumentModel, InvalidInputError, ModelData
 
 
 class MockModel(InstrumentModel):
-    def get_characteristics(self, *args):
+    def get_characteristics(self, points):
         return {}
 
     def __call__(self, *args, **kwargs):
@@ -34,10 +34,7 @@ class MockModelData:
 
 @pytest.fixture(scope="module")
 def model():
-    class MockData:
-        citation: ClassVar[list[str]] = [""]
-
-    return MockModel(MockData())
+    return MockModel(ModelData(form="", citation=[""], defaults={}, restrictions={}))
 
 
 def test_validate_settings_default(model):
