@@ -53,7 +53,9 @@ def generate_rst(data):
         if version_name == default_version:
             out += f"* :ref:`{version_name}-version` (default)\n"
         else:
-            out += f"* :ref:`{version_name}-version`\n"
+    for version_name in data["version"]:
+        default = " (default)" if version_name == default_version else ""
+        out += f"* :ref:`{version_name}-version`{default}\n"
 
     out += "\n"
 
