@@ -19,13 +19,15 @@ Outcome codes are assigned by the generator from PyChop and the restrictions, no
 from __future__ import annotations
 
 import itertools
-from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
 import yaml
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 # Offset for points just inside / outside the Ei limits
 ABS_DELTA = 0.1

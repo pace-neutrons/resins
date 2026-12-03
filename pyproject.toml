@@ -121,6 +121,18 @@ select = [
     "Q",   # flake8-quotes
     "COM", # flake8-commas
     "RUF", # Ruff-specific rules
+    "PTH", # flake8-use-pathlib
+    "PT",  # flake8-pytest-style
+    "PYI", # flake8-pyi
+    "NPY", # NumPy-specific rules
+    "TC",  # flake8-type-checking
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "RET", # flake8-return
+    "FURB", # refurb
+    "PERF", # Perflint
+    "FLY", # flynt
+    "ARG", # flake8-unused-arguments
 ]
 
 ignore = [
@@ -140,7 +152,11 @@ ignore = [
 # Sphinx defines `copyright` as a required module-level string in conf.py.
 "docs/source/conf.py" = ["builtin-variable-shadowing"] # A001
 # Typical use of `assert` with pytest.
-"tests/**" = ["assert"] # S101
+"tests/**" = [
+    "assert",                   # S101
+    "unused-function-argument", # ARG001 -- pytest fixtures
+    "unused-method-argument",   # ARG002 -- stubs implementing InstrumentModel
+]
 
 [tool.versioningit]
 # Fallback for environments without usable Git metadata (e.g. an unpacked sdist,

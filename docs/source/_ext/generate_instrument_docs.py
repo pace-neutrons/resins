@@ -1,16 +1,12 @@
 import inspect
-import os
+import pathlib
 
 import yaml
 
 from resins.instrument import INSTRUMENT_MAP, Instrument
 from resins.models import MODELS
 
-OUT_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "include",
-    "auto-instruments",
-)
+OUT_DIR = pathlib.Path(__file__).resolve().parents[2] / "include" / "auto-instruments"
 MAX = 2**31
 
 
@@ -18,22 +14,21 @@ def main():
     """Creates a page for each instrument based on its yaml data."""
     instruments = [instr for instr, (_, version) in INSTRUMENT_MAP.items() if version is None]
 
-    if not os.path.exists(OUT_DIR):
-        os.makedirs(OUT_DIR)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for instrument_name in instruments:
         file, _ = Instrument._get_file(instrument_name)
 
-        with open(file) as f:
+        with pathlib.Path(file).open() as f:
             data = yaml.safe_load(f)
 
-        out_path = os.path.join(OUT_DIR, f"{data['name'].lower()}-auto.rst")
+        out_path = OUT_DIR / f"{data['name'].lower()}-auto.rst"
 
         rst, data = generate_rst(data)
 
         rst += generate_data_section(data)
 
-        with open(out_path, "w") as f:
+        with out_path.open("w") as f:
             f.write(rst)
 
 
@@ -53,12 +48,9 @@ def generate_rst(data):
     """
     out = "Versions\n********\n\n"
 
-    default_version = data["default_version"]
-    for version_name in data["version"].keys():
-        if version_name == default_version:
-            out += f"* :ref:`{version_name}-version` (default)\n"
-        else:
-            out += f"* :ref:`{version_name}-version`\n"
+    for version_name in data["version"]:
+        default = " (default)" if version_name == data["default_version"] else ""
+        out += f"* :ref:`{version_name}-version`{default}\n"
 
     out += "\n"
 
@@ -74,7 +66,7 @@ def generate_rst(data):
         )
 
         default_model = version_data["default_model"]
-        for model_name in version_data["models"].keys():
+        for model_name in version_data["models"]:
             if model_name == default_model:
                 out += f"* :ref:`{version_name}-{model_name}-model` (default)\n"
             else:
@@ -117,26 +109,24 @@ def generate_rst(data):
             if not model_data["configurations"]:
                 out += "Configurations: NONE\n\n"
                 continue
-            else:
-                out += "Configurations:\n\n"
+            out += "Configurations:\n\n"
 
             for config_name, config_data in model_data["configurations"].items():
                 config_link = get_link(version_name, model_name, config_name)
                 out += f"* :iref:ref:`{config_name}<{config_link}>`\n\n"
 
                 default_option = config_data["default_option"]
-                for option_name in config_data.keys():
+                for option_name in config_data:
                     link = get_link(version_name, model_name, config_name)
 
                     if option_name == "default_option":
                         continue
-                    else:
-                        out += f"  * :iref:ref:`{option_name}<{link}>`"
+                    out += f"  * :iref:ref:`{option_name}<{link}>`"
 
-                        if option_name == default_option:
-                            out += " (default)\n"
-                        else:
-                            out += "\n"
+                    if option_name == default_option:
+                        out += " (default)\n"
+                    else:
+                        out += "\n"
 
                 out += "\n"
 

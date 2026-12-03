@@ -5,10 +5,11 @@ computing :term:`resolution functions<resolution function>`.
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import importlib
+import pathlib
 from collections import ChainMap
-from collections.abc import Iterator
 from inspect import Parameter, Signature, signature
 from typing import TYPE_CHECKING, Annotated, Literal, TypeAlias
 
@@ -18,7 +19,7 @@ import yaml
 from .models import MODELS
 
 if TYPE_CHECKING:
-    from collections.abc import Collection
+    from collections.abc import Collection, Iterator
 
     from .models.model_base import InstrumentModel, ModelData
 
@@ -270,7 +271,7 @@ class Instrument:
         --------
         This method performs an I/O (read) operation.
         """
-        with open(path) as f:
+        with pathlib.Path(path).open() as f:
             data = yaml.safe_load(f)
 
         return list(data["version"]), data["default_version"]
@@ -307,8 +308,7 @@ class Instrument:
 
         if implied_version is None:
             return versions, default_version
-        else:
-            return versions, implied_version
+        return versions, implied_version
 
     @classmethod
     def from_file(cls, path: str, version: str | None = None) -> Instrument:
@@ -348,7 +348,7 @@ class Instrument:
         KeyError
             If certain parts of the file are egregiously incorrect.
         """
-        with open(path) as f:
+        with pathlib.Path(path).open() as f:
             data = yaml.safe_load(f)
 
         if version is None:
@@ -789,17 +789,13 @@ class Instrument:
                 continue
 
             args = {}
-            try:
+            with contextlib.suppress(KeyError):
                 args["default"] = model_data.defaults[key]
-            except KeyError:
-                pass
 
-            try:
+            with contextlib.suppress(KeyError):
                 args["annotation"] = Annotated[
                     value.annotation, f"restriction={model_data.restrictions[key]}"
                 ]
-            except KeyError:
-                pass
 
             params[key] = value.replace(**args, kind=Parameter.KEYWORD_ONLY)
 

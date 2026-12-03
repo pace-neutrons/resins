@@ -119,7 +119,15 @@ def test_validate_settings_restriction_list3(model):
 def test_validate_settings_restriction_list_wrong_length(model):
     model_data = MockModelData({}, {"setting": [100]})
 
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        InvalidInputError,
+        match=re.escape(
+            'The restriction for the "setting" setting is a list of length 1 ([100]). '
+            "A list must have exactly 2 entries for a [start, stop] range or 3 "
+            "entries for a [start, stop, step] range. Use a set for an explicit "
+            "list of allowed values."
+        ),
+    ):
         model._validate_settings(model_data, {"setting": 500})
 
 

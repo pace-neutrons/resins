@@ -8,13 +8,16 @@ so that the same cases are collected on every machine.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path, PurePath
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 REFERENCE_DIR = Path(__file__).resolve().parents[1] / "reference_data"
 

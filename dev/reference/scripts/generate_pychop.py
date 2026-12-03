@@ -156,7 +156,6 @@ def assign_outcomes(
 
 
 def build_arrays(
-    entry: dict,
     evaluators: dict[str, PyChopEvaluator],
     rows: list[CaseOutcome],
     n_points: int,
@@ -212,7 +211,7 @@ def generate_entry(
     }
 
     rows, notes = assign_outcomes(entry, config_specs, evaluators)
-    arrays = build_arrays(entry, evaluators, rows, n_points)
+    arrays = build_arrays(evaluators, rows, n_points)
 
     metadata = make_metadata(
         kind="pychop",

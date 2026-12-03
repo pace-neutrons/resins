@@ -56,7 +56,7 @@ def test_fermi_invalid_e_init(e_init, mari_data):
 
 
 @pytest.mark.parametrize(
-    "chopper_frequency,invalid_setting",
+    ("chopper_frequency", "invalid_setting"),
     [
         ([59.99999, 60], "resolution_disk_frequency"),
         ([-0.048] * 2, "resolution_disk_frequency"),
@@ -88,7 +88,7 @@ def test_cncs_invalid_e_init(e_init, cncs_data):
 
 
 @pytest.mark.parametrize(
-    "chopper_frequency,invalid_setting",
+    ("chopper_frequency", "invalid_setting"),
     [
         ([59.99999, 60], "resolution_frequency"),
         ([-0.048] * 2, "resolution_frequency"),

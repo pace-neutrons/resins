@@ -9,10 +9,13 @@ from __future__ import annotations
 import argparse
 import sys
 from collections import Counter
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from cases import Outcome
 from common import BUILD_DATA, COMMITTED_DATA, load_config, load_npz
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def data_files(root: Path) -> list[Path]:

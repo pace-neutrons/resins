@@ -7,7 +7,7 @@ within tolerance, a no-transmission error, or an input rejected as invalid.
 
 from __future__ import annotations
 
-from pathlib import PurePath
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
@@ -27,6 +27,9 @@ from .reference import (
     pychop_reference_files,
     resolve,
 )
+
+if TYPE_CHECKING:
+    from pathlib import PurePath
 
 SIGMA2FWHM = 2 * np.sqrt(2 * np.log(2))
 
