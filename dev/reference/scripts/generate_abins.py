@@ -79,9 +79,14 @@ def abins_pychop_sigma(
 ) -> np.ndarray:
     """Sigma in meV of the Abins PyChop polynomial at ``n_points`` energy transfers 0..e_init."""
     abins.set_incident_energy(e_init, "meV")
-    abins._chopper_frequency = frequency
-    abins._pychop_instrument.chopper_system.setFrequency([frequency])
-    abins._polyfits = {}
+    # Abins' public API has no setter for chopper frequency or a cache reset, so the
+    # reference generator must write these internals directly to reproduce Abins'
+    # PyChop resolution. `_polyfits` holds cached polynomial fits resolved lazily per
+    # energy and must be cleared when the frequency changes.
+    abins._chopper_frequency = frequency  # ruff: ignore[private-member-access]
+    chopper_system = abins._pychop_instrument.chopper_system  # ruff: ignore[private-member-access]
+    chopper_system.setFrequency([frequency])
+    abins._polyfits = {}  # ruff: ignore[private-member-access]
     energies = np.linspace(0, e_init, n_points)
     return to_meV(abins.calculate_sigma(to_wavenumber(energies)))
 

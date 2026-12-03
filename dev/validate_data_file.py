@@ -337,7 +337,11 @@ def _default_paths():
 
 
 def main(
-    paths: list[Path], logger: logging.Logger, skip_yaml: bool = False, skip_resins: bool = False
+    paths: list[Path],
+    logger: logging.Logger,
+    *,
+    skip_yaml: bool = False,
+    skip_resins: bool = False,
 ) -> None:
     """
     Validates (all) the file(s) found at `path`.
@@ -391,4 +395,4 @@ if __name__ == "__main__":
     if not args.paths:
         args.paths = _default_paths()
 
-    main(args.paths, logger, args.disable_yaml, args.disable_resins)
+    main(args.paths, logger, skip_yaml=args.disable_yaml, skip_resins=args.disable_resins)

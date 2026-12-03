@@ -156,10 +156,12 @@ def test_bad_width_trapezoid():
 
 
 def generate_data():
-    import matplotlib as mpl
+    # Both imports are deferred: `mpl.use()` must run before `pyplot` is imported,
+    # which is impossible with a module-level import.
+    import matplotlib as mpl  # ruff: ignore[import-outside-top-level]
 
     mpl.use("AGG")
-    import matplotlib.pyplot as plt
+    import matplotlib.pyplot as plt  # ruff: ignore[import-outside-top-level]
 
     DATA_PATH.mkdir(exist_ok=True)
 

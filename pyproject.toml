@@ -133,6 +133,19 @@ select = [
     "PERF", # Perflint
     "FLY", # flynt
     "ARG", # flake8-unused-arguments
+    "N",       # pep8-naming
+    "SLF",     # flake8-self (private member access)
+    "ERA001",  # commented-out code
+    "FIX",     # flake8-fixme
+    "TD",      # flake8-todos
+    "INP",     # flake8-no-pep420
+    "FBT",     # flake8-boolean-trap
+    "C90",     # mccabe complexity
+    "PLC",     # pylint convention
+    "PLE",     # pylint error
+    "PLR0203", # pylint: staticmethod without decorator
+    "PLR5501", # pylint: collapsible-else-if
+    "PLW",     # pylint warning
 ]
 
 ignore = [
@@ -151,12 +164,29 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # Sphinx defines `copyright` as a required module-level string in conf.py.
 "docs/source/conf.py" = ["builtin-variable-shadowing"] # A001
+"src/resins/models/pychop.py" = ["line-contains-todo"] # FIX002
 # Typical use of `assert` with pytest.
 "tests/**" = [
     "assert",                   # S101
     "unused-function-argument", # ARG001 -- pytest fixtures
     "unused-method-argument",   # ARG002 -- stubs implementing InstrumentModel
+    # Unit tests legitimately inspect `_resolve_model`, `_models`, `_get_file`,
+    # `_validate_settings` and `_available_versions`.
+    "private-member-access", # SLF001
 ]
+# Standalone scripts and Sphinx extensions are not importable packages; adding an
+# `__init__.py` would change how they are executed rather than fix anything.
+"dev/**" = ["implicit-namespace-package"] # INP001
+"docs/**" = ["implicit-namespace-package"] # INP001
+
+[tool.ruff.lint.pep8-naming]
+# `to_meV`/`meV` units and the Mantid-ported local names in `pychop.py`
+# (`delta_G`, `lam2TOF`, `uSec`, `chopVel`, `realTimeOp`) follow the notation of
+# their physics references; renaming them would obscure the correspondence.
+extend-ignore-names = ["to_meV", "meV", "delta_G", "lam2TOF", "uSec", "chopVel", "realTimeOp"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 20
 
 [tool.versioningit]
 # Fallback for environments without usable Git metadata (e.g. an unpacked sdist,

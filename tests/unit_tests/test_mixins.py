@@ -71,10 +71,12 @@ def test_broaden_simple():
 
 
 def generate_data():
-    import matplotlib as mpl
+    # Both imports are deferred: `mpl.use()` must run before `pyplot` is imported,
+    # which is impossible with a module-level import.
+    import matplotlib as mpl  # ruff: ignore[import-outside-top-level]
 
     mpl.use("TkAgg")
-    import matplotlib.pyplot as plt
+    import matplotlib.pyplot as plt  # ruff: ignore[import-outside-top-level]
 
     for func in [_get_kernel_gaussian1d, _get_peak_gaussian1d, _broaden_simple]:
         name = str(func.__name__)

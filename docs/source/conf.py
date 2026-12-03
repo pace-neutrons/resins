@@ -61,11 +61,9 @@ html_static_path = ["_static"]
 
 # -- Options for napoleon -------------------------------------------------
 
-# napoleon_google_docstring = False
-# napoleon_numpy_docstring = True
-# napoleon_include_init_with_doc = False
-# napoleon_include_special_with_doc = True
-# napoleon_attr_annotations = True
+# napoleon settings are disabled here because numpydoc is used instead.
+# Re-enabling napoleon requires the `sphinx.ext.napoleon` extension in
+# `extensions` above.
 
 numpydoc_class_members_toctree = False
 numpydoc_xref_param_type = True
