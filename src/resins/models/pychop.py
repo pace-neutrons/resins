@@ -1177,9 +1177,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
         chop_times = []
 
         # first we optimise on the main Ei
-        for frequency, chopper in zip(
-            [frequencies[0], frequencies[-1]], [choppers[0], choppers[-1]], strict=True
-        ):
+        for frequency, chopper in ((frequencies[0], choppers[0]), (choppers[-1], frequencies[-1])):
             chopper: DiskChopper
             this_phase, phase_independence = (
                 chopper["default_phase"],
