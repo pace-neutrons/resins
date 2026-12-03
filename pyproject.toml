@@ -146,9 +146,6 @@ ignore = [
     # Formatter-owned: `ruff format` inserts the trailing commas this rule
     # demands, so enabling it only fights the formatter (and is superseded by it).
     "missing-trailing-comma", # COM812
-    # `try`/`except` inside a loop is the clearest form for the per-case loops in
-    # the reference-data scripts; hoisting it out would obscure the control flow.
-    "try-except-in-loop", # PERF203
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -158,7 +155,7 @@ ignore = [
 "tests/**" = [
     "assert",                   # S101
     "unused-function-argument", # ARG001 -- pytest fixtures
-    "unused-method-argument",   # ARG002 -- test doubles
+    "unused-method-argument",   # ARG002 -- stubs implementing InstrumentModel
 ]
 
 [tool.versioningit]

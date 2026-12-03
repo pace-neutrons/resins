@@ -58,7 +58,7 @@ def _broaden_simple():
     omega_q = np.arange(0, 2000, 50)[:, np.newaxis]
     mesh = np.arange(-100, 2100, 0.25)
 
-    rs = np.random.RandomState(42)  # fix without touching global RNG state
+    rs = np.random.RandomState(42)
     data = rs.random_sample(40)
     model = MockModel(np.arange(400, 8400, 200))
 
