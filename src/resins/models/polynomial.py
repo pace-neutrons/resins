@@ -341,7 +341,7 @@ class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin
 
         result = self.polynomial(points)
 
-        if not np.all(result > 0):
+        if np.any(result <= 0):
             raise AssertionError("polynomial broadening width is not strictly positive")
 
         result[points < self.low_energy_cutoff] = self.low_energy_resolution
