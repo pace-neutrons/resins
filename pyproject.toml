@@ -186,7 +186,7 @@ ignore = [
 extend-ignore-names = ["to_meV", "meV", "delta_G", "lam2TOF", "uSec", "chopVel", "realTimeOp"]
 
 [tool.ruff.lint.mccabe]
-max-complexity = 20
+max-complexity = 15
 
 [tool.versioningit]
 # Fallback for environments without usable Git metadata (e.g. an unpacked sdist,
