@@ -177,18 +177,17 @@ ignore = [
     "unused-method-argument",   # ARG002 -- stubs implementing InstrumentModel
     # Unit tests may extract useful data from private members, or test private methods
     "private-member-access", # SLF001
-    # Test helpers are not public API
-    "docstring-missing-returns",   # DOC201
-    "docstring-missing-exception", # DOC501
+    "docstring-missing-returns",   # DOC201 -- not public API
+    "docstring-missing-exception", # DOC501 -- not public API
 ]
 # Standalone scripts and Sphinx extensions are not importable packages
 "dev/**" = [
-    "implicit-namespace-package",  # INP001
+    "implicit-namespace-package",  # INP001 -- not a package
     "docstring-missing-returns",   # DOC201 -- not public API
     "docstring-missing-exception", # DOC501 -- not public API
 ]
 "docs/**" = [
-    "implicit-namespace-package",  # INP001
+    "implicit-namespace-package",  # INP001 -- not a package
     "docstring-missing-returns",   # DOC201 -- not public API
     "docstring-missing-exception", # DOC501 -- not public API
 ]
