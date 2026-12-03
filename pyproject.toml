@@ -165,7 +165,7 @@ ignore = [
     # This rule forbids documenting exceptions propagated from lower function calls.  We
     # would like users to know where e.g. `InvalidModelError` might appear in public
     # API, even if it is technically raised by a private helper function.
-    "DOC502", # documented-extraneous-exception
+    "docstring-extraneous-exception", # DOC502
     # Standard methods like `__str__` do not generally benefit from docstrings.  We
     # should still include them where useful, but ruff can't enforce that.
     "undocumented-magic-method", # D105
@@ -179,11 +179,11 @@ ignore = [
 "{tests,dev,docs}/**" = [
     "docstring-missing-returns",   # DOC201 -- not public API
     "docstring-missing-exception", # DOC501 -- not public API
-    "D100",                        # undocumented-public-module
-    "D101",                        # undocumented-public-class
-    "D102",                        # undocumented-public-method
-    "D103",                        # undocumented-public-function
-    "D104",                        # undocumented-public-package
+    "undocumented-public-module",  # D100
+    "undocumented-public-class",   # D101
+    "undocumented-public-method",  # D102
+    "undocumented-public-function", # D103
+    "undocumented-public-package", # D104
 ]
 # Standalone scripts and Sphinx extensions are not importable packages.
 "{dev,docs}/**" = [
