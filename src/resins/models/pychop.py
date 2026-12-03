@@ -729,7 +729,6 @@ class PyChopModel(
         return (3.0 / a**2 + (r * (2.0 - r)) / b**2) * 1e-12 * SIGMA2FWHMSQ
 
     @classmethod
-    @classmethod
     @abstractmethod
     def _get_chopper_width_squared(
         cls, model_data: PyChopDataT, e_init: float, chopper_frequency: Sequence[float]

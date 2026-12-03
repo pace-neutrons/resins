@@ -186,7 +186,7 @@ combines the two before creating the data object (i.e. ``TestModelData``).
         e_init_restrictions: list[int]
 
         @property
-        def defaults(self) -> dict[str, list[int | float]]:
+        def defaults(self) -> dict[str, list[float]]:
             return {'e_init': self.default_e_init}
 
         @property

@@ -1016,12 +1016,10 @@ class Instrument:
         """
         configurations = self._resolve_model(model_name)[0]["configurations"]
 
-        try:
-            config_options = configurations[configuration]
-        except KeyError:
-            raise InvalidConfigurationError(configuration, model_name, self) from None
+        if configuration not in configurations:
+            raise InvalidConfigurationError(configuration, model_name, self)
 
-        return self._get_options(config_options)
+        return self._get_options(configurations[configuration])
 
     @staticmethod
     def _get_options(configuration: dict[str, Any]) -> list[str]:
@@ -1071,12 +1069,10 @@ class Instrument:
         """
         configurations = self._resolve_model(model_name)[0]["configurations"]
 
-        try:
-            config_options = configurations[configuration]
-        except KeyError:
-            raise InvalidConfigurationError(configuration, model_name, self) from None
+        if configuration not in configurations:
+            raise InvalidConfigurationError(configuration, model_name, self)
 
-        return config_options["default_option"]
+        return configurations[configuration]["default_option"]
 
 
 def _format_table(contents: list[list[str]] | NDArray[np.str_], padding: int = 4) -> str:
@@ -1119,7 +1115,9 @@ def _format_table(contents: list[list[str]] | NDArray[np.str_], padding: int = 4
 """
 
 
-def _split_on_model(contents: np.ndarray) -> Iterator[list[list[str]]]:
+def _split_on_model(
+    contents: list[list[str]] | NDArray[np.str_],
+) -> Iterator[list[list[str] | NDArray[np.str_]]]:
     """
     Break the table lines into chunks where the first column is occupied.
 

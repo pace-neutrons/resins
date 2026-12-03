@@ -91,8 +91,8 @@ class ModelData(ABC):
 
     form: str
     citation: list[str]
-    defaults: dict[str, int | float]
-    restrictions: dict[str, list[int | float] | set[int | float]]
+    defaults: dict[str, float]
+    restrictions: dict[str, list[float] | set[float]]
 
 
 class InstrumentModel(ABC):
@@ -342,8 +342,8 @@ class InstrumentModel(ABC):
         return self._citation
 
     def _validate_settings(
-        self, model_data: ModelData, settings: dict[str, int | float | None]
-    ) -> dict[str, int | float]:
+        self, model_data: ModelData, settings: dict[str, float | None]
+    ) -> dict[str, float]:
         """
         Validate user-provided `settings` against model restrictions and fill in defaults.
 
