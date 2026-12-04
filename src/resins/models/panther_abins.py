@@ -129,6 +129,12 @@ class PantherAbINSModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
         -------
         characteristics
             The characteristics of the broadening function, i.e. the Gaussian width as sigma in meV.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
+            of energy transfers.
         """
         try:
             points = points[:, 0]

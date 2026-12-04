@@ -608,6 +608,15 @@ class Instrument:
         -------
         model_data
             The dictionary with the model's data.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
+            of energy transfers.
+        InvalidModelError
+            If the provided `model_name` is not available for this version of this
+            instrument.
         """
         try:
             model = self._models[model_name]

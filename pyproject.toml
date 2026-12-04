@@ -145,6 +145,9 @@ select = [
     "PLR0203", # pylint: staticmethod without decorator
     "PLR5501", # pylint: collapsible-else-if
     "PLW",     # pylint warning
+    "DOC201",  # docstring-missing-returns (preview)
+    "DOC501",  # docstring-missing-exception (preview)
+    "DOC502",  # docstring-extraneous-exception (preview, ignored: see below)
 ]
 
 ignore = [
@@ -158,6 +161,10 @@ ignore = [
     # Formatter-owned: `ruff format` inserts the trailing commas this rule
     # demands, so enabling it only fights the formatter (and is superseded by it).
     "missing-trailing-comma", # COM812
+    # This rule forbids documenting exceptions propagated from lower function calls.  We
+    # would like users to know where e.g. `InvalidModelError` might appear in public
+    # API, even if it is technically raised by a private helper function.
+    "DOC502", # documented-extraneous-exception
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -170,10 +177,21 @@ ignore = [
     "unused-method-argument",   # ARG002 -- stubs implementing InstrumentModel
     # Unit tests may extract useful data from private members, or test private methods
     "private-member-access", # SLF001
+    # Test helpers are not public API
+    "docstring-missing-returns",   # DOC201
+    "docstring-missing-exception", # DOC501
 ]
 # Standalone scripts and Sphinx extensions are not importable packages
-"dev/**" = ["implicit-namespace-package"] # INP001
-"docs/**" = ["implicit-namespace-package"] # INP001
+"dev/**" = [
+    "implicit-namespace-package",  # INP001
+    "docstring-missing-returns",   # DOC201 -- not public API
+    "docstring-missing-exception", # DOC501 -- not public API
+]
+"docs/**" = [
+    "implicit-namespace-package",  # INP001
+    "docstring-missing-returns",   # DOC201 -- not public API
+    "docstring-missing-exception", # DOC501 -- not public API
+]
 
 [tool.ruff.lint.pep8-naming]
 # Physics conventions violating snake_case, and variables from "borrowed" code

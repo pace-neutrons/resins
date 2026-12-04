@@ -397,6 +397,12 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         -------
         characteristics
             The characteristics of the broadening function, i.e. the Gaussian width as sigma in meV.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
+            of energy transfers.
         """
         try:
             points = points[:, 0]
@@ -806,6 +812,14 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         See Also
         --------
         _get_he_detector_width_squared : Computes the detector contribution for Helium detectors
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
+            of energy transfers.
+        AssertionError
+            If the detector width is negative for some energies.
         """
         wfs = np.sqrt(E2K * (e_init - fake_frequencies))
         t2rad = 0.063

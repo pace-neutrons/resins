@@ -364,6 +364,15 @@ class InstrumentModel(ABC):
         validated_settings
             The user-provided settings that comply with the model's restrictions and with any `None`
             values replaced with defaults.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
+            of energy transfers.
+        InvalidInputError
+            If a setting is ``None``, has no default for this model, or violates one of
+            the model's restrictions.
         """
         out = {}
         for name, setting in settings.items():

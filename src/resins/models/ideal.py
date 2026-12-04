@@ -52,6 +52,15 @@ class StaticSnappedPeaksMixin:
             Broadening kernel aligned to nearest ``mesh`` point for each input point. This is a 2D N
             x M array where N is the length of ``points`` (i.e. number of ω values) and M is the
             length of the ``mesh`` array.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
+            of energy transfers.
+        AssertionError
+            If `points` is not an Nx1 array, if `mesh` is not 1D, or if the kernel mesh
+            is not centred on 0.0.
         """
         if points.shape != (points.size, 1):
             raise AssertionError(f"`points` must be an Nx1 array, got shape {points.shape}")
