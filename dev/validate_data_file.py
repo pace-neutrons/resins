@@ -1,6 +1,7 @@
 import argparse
 import logging
 import warnings
+from collections.abc import Iterable
 from itertools import product
 from pathlib import Path
 
@@ -337,7 +338,7 @@ def _default_paths():
 
 
 def main(
-    paths: list[Path],
+    paths: Iterable[Path],
     logger: logging.Logger,
     *,
     skip_yaml: bool = False,
