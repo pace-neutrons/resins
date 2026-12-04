@@ -17,7 +17,7 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for instrument_name in instruments:
-        file, _ = Instrument._get_file(instrument_name)
+        file, _ = Instrument._get_file(instrument_name)  # ruff: ignore[private-member-access]
 
         with pathlib.Path(file).open() as f:
             data = yaml.safe_load(f)

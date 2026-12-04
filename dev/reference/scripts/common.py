@@ -42,7 +42,7 @@ def pychop_file_stem(entry: dict) -> str:
 
 
 def mantid_version() -> str:
-    import mantid
+    import mantid  # ruff: ignore[import-outside-top-level]
 
     return mantid.__version__
 

@@ -625,7 +625,8 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         """
         wavelengths = moderator_data["measured_wavelength"]
         if wavelengths is not None:
-            # TODO: Sort the data in the yaml file and remove sorting below
+            # TODO(RastislavTuranyi): Sort the data in the yaml file and remove sorting below.
+            # https://github.com/pace-neutrons/resins/issues/82
             wavelengths = np.array(wavelengths)
             idx = np.argsort(wavelengths)
             wavelengths = wavelengths[idx]
@@ -684,7 +685,8 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         NotImplementedError
             If the moderator type is not one of the defined values.
         """
-        # TODO: Look into composition
+        # TODO(RastislavTuranyi): Look into composition.
+        # https://github.com/pace-neutrons/resins/issues/82
         if imod == 0:
             return (
                 np.array(mod_pars) * 1e-3 / 1.95 / (437.392 * np.sqrt(e_init)) ** 2 * SIGMA2FWHMSQ

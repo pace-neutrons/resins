@@ -156,10 +156,11 @@ def test_bad_width_trapezoid():
 
 
 def generate_data():
-    import matplotlib as mpl
+    # MPL is slow import, not needed for unit testing
+    import matplotlib as mpl  # ruff: ignore[import-outside-top-level]
 
     mpl.use("AGG")
-    import matplotlib.pyplot as plt
+    import matplotlib.pyplot as plt  # ruff: ignore[import-outside-top-level]
 
     DATA_PATH.mkdir(exist_ok=True)
 

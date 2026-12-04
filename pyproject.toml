@@ -87,7 +87,6 @@ required-version = ">=0.17.6,<0.18"
 line-length = 100
 
 [tool.ruff.lint]
-# Greek letters used as physics notation in docstrings (σ = standard deviation).
 allowed-confusables = ["σ"]
 
 preview = true
@@ -133,6 +132,19 @@ select = [
     "PERF", # Perflint
     "FLY", # flynt
     "ARG", # flake8-unused-arguments
+    "N",       # pep8-naming
+    "SLF",     # flake8-self (private member access)
+    "ERA001",  # commented-out code
+    "FIX",     # flake8-fixme
+    "TD",      # flake8-todos
+    "INP",     # flake8-no-pep420
+    "FBT",     # flake8-boolean-trap
+    "C90",     # mccabe complexity
+    "PLC",     # pylint convention
+    "PLE",     # pylint error
+    "PLR0203", # pylint: staticmethod without decorator
+    "PLR5501", # pylint: collapsible-else-if
+    "PLW",     # pylint warning
 ]
 
 ignore = [
@@ -151,12 +163,24 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # Sphinx defines `copyright` as a required module-level string in conf.py.
 "docs/source/conf.py" = ["builtin-variable-shadowing"] # A001
-# Typical use of `assert` with pytest.
+"src/resins/models/pychop.py" = ["line-contains-todo"] # FIX002
 "tests/**" = [
-    "assert",                   # S101
+    "assert",                   # S101   -- pytest assert
     "unused-function-argument", # ARG001 -- pytest fixtures
     "unused-method-argument",   # ARG002 -- stubs implementing InstrumentModel
+    # Unit tests may extract useful data from private members, or test private methods
+    "private-member-access", # SLF001
 ]
+# Standalone scripts and Sphinx extensions are not importable packages
+"dev/**" = ["implicit-namespace-package"] # INP001
+"docs/**" = ["implicit-namespace-package"] # INP001
+
+[tool.ruff.lint.pep8-naming]
+# Physics conventions violating snake_case, and variables from "borrowed" code
+extend-ignore-names = ["to_meV", "meV", "delta_G", "lam2TOF", "uSec", "chopVel", "realTimeOp"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
 
 [tool.versioningit]
 # Fallback for environments without usable Git metadata (e.g. an unpacked sdist,

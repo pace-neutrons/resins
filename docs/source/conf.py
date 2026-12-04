@@ -32,12 +32,10 @@ version = Version(resins.__version__).base_version
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
-    # 'sphinx.ext.napoleon',
     "numpydoc",
     "sphinx.ext.autodoc",
     "sphinx.ext.doctest",
     "sphinx.ext.intersphinx",
-    # 'sphinx.ext.autosummary',
     "inline_reference",
     "sphinx_parsed_codeblock",
 ]
@@ -59,13 +57,7 @@ html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
 
 
-# -- Options for napoleon -------------------------------------------------
-
-# napoleon_google_docstring = False
-# napoleon_numpy_docstring = True
-# napoleon_include_init_with_doc = False
-# napoleon_include_special_with_doc = True
-# napoleon_attr_annotations = True
+# -- Options for numpydoc -------------------------------------------------
 
 numpydoc_class_members_toctree = False
 numpydoc_xref_param_type = True
