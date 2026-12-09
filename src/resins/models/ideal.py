@@ -56,8 +56,7 @@ class StaticSnappedPeaksMixin:
         Raises
         ------
         InvalidPointsError
-            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
-            of energy transfers.
+            If `points` is not an appropriately shaped array.
         AssertionError
             If `points` is not an Nx1 array, if `mesh` is not 1D, or if the kernel mesh
             is not centred on 0.0.

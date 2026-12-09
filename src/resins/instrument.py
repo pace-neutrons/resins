@@ -612,8 +612,7 @@ class Instrument:
         Raises
         ------
         InvalidPointsError
-            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
-            of energy transfers.
+            If `points` is not an appropriately shaped array.
         InvalidModelError
             If the provided `model_name` is not available for this version of this
             instrument.

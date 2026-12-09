@@ -180,8 +180,7 @@ class ToscaBookModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMode
         Raises
         ------
         InvalidPointsError
-            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
-            of energy transfers.
+            If `points` is not an appropriately shaped array.
         """
         try:
             points = points[:, 0]
