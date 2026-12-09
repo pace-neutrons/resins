@@ -55,11 +55,8 @@ class StaticSnappedPeaksMixin:
 
         Raises
         ------
-        InvalidPointsError
-            If `points` is not an appropriately shaped array.
         AssertionError
-            If `points` is not an Nx1 array, if `mesh` is not 1D, or if the kernel mesh
-            is not centred on 0.0.
+            If `points` or `mesh` has an unexpected shape or produces an invalid kernel mesh.
         """
         if points.shape != (points.size, 1):
             raise AssertionError(f"`points` must be an Nx1 array, got shape {points.shape}")

@@ -102,13 +102,14 @@ class GaussianKernel1DMixin:
         Parameters
         ----------
         points
-            The w/Q points at which to compute the kernel, as a ``sample`` x 1 2D array where
-            ``sample`` is the number of points. Passed to `get_characteristics` for the width.
+            The energy transfer points at which to compute the kernel, as a ``sample`` x 1 2D
+            array where ``sample`` is the number of points. Passed to `get_characteristics` for
+            the width.
         mesh
             The energy transfer mesh on which to evaluate the kernel.
         displacement
             The displacement of the kernel center, either a single value applied to every point
-            or one value per point of `points`.
+            or a 1D array with one value per energy transfer.
 
         Returns
         -------

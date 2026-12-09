@@ -367,12 +367,8 @@ class InstrumentModel(ABC):
 
         Raises
         ------
-        InvalidPointsError
-            If `points` is not a ``sample`` x 1 2D array where ``sample`` is the number
-            of energy transfers.
         InvalidInputError
-            If a setting is ``None``, has no default for this model, or violates one of
-            the model's restrictions.
+            If any setting is invalid for the model or violates its restrictions.
         """
         out = {}
         for name, setting in settings.items():

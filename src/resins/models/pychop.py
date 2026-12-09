@@ -807,17 +807,12 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         ------
         NotImplementedError
             If the detector type is 1 (Lithium detector).
+        AssertionError
+            If the detector width is negative for some energies.
 
         See Also
         --------
         _get_he_detector_width_squared : Computes the detector contribution for Helium detectors
-
-        Raises
-        ------
-        InvalidPointsError
-            If `points` is not an appropriately shaped array.
-        AssertionError
-            If the detector width is negative for some energies.
         """
         wfs = np.sqrt(E2K * (e_init - fake_frequencies))
         t2rad = 0.063
