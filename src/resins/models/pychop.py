@@ -397,6 +397,11 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         -------
         characteristics
             The characteristics of the broadening function, i.e. the Gaussian width as sigma in meV.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not an appropriately shaped array.
         """
         try:
             points = points[:, 0]
@@ -802,6 +807,8 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         ------
         NotImplementedError
             If the detector type is 1 (Lithium detector).
+        AssertionError
+            If the detector width is negative for some energies.
 
         See Also
         --------

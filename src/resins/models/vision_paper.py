@@ -152,6 +152,11 @@ class VisionPaperModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentMo
         -------
         characteristics
             The characteristics of the broadening function, i.e. the Gaussian width as sigma.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not an appropriately shaped array.
         """
         try:
             points = points[:, 0]

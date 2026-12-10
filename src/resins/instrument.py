@@ -608,6 +608,12 @@ class Instrument:
         -------
         model_data
             The dictionary with the model's data.
+
+        Raises
+        ------
+        InvalidModelError
+            If the provided `model_name` is not available for this version of this
+            instrument.
         """
         try:
             model = self._models[model_name]

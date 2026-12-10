@@ -364,6 +364,11 @@ class InstrumentModel(ABC):
         validated_settings
             The user-provided settings that comply with the model's restrictions and with any `None`
             values replaced with defaults.
+
+        Raises
+        ------
+        InvalidInputError
+            If any setting is invalid for the model or violates its restrictions.
         """
         out = {}
         for name, setting in settings.items():

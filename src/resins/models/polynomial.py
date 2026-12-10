@@ -101,6 +101,11 @@ class PolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
         -------
         characteristics
             The characteristics of the broadening function, i.e. the Gaussian width as sigma.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not an appropriately shaped array.
         """
         try:
             points = points[:, 0]
@@ -199,6 +204,11 @@ class FlooredPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, Inst
         -------
         characteristics
             The characteristics of the broadening function, i.e. the Gaussian width as sigma in meV.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not an appropriately shaped array.
         """
         try:
             points = points[:, 0]
@@ -330,6 +340,13 @@ class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin
         -------
         characteristics
             The characteristics of the broadening function, i.e. the Gaussian width as sigma in meV.
+
+        Raises
+        ------
+        InvalidPointsError
+            If `points` is not an appropriately shaped array.
+        AssertionError
+            If any computed width is not strictly positive.
         """
         try:
             points = points[:, 0]

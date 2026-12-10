@@ -96,7 +96,27 @@ class GaussianKernel1DMixin:
         mesh: Float[np.ndarray, " mesh"],
         displacement: float | Float[np.ndarray, " sample"] = 0.0,
     ) -> Float[np.ndarray, "sample mesh"]:
-        """Computes the kernel using the specified `displacement`."""
+        """
+        Computes the kernel using the specified `displacement`.
+
+        Parameters
+        ----------
+        points
+            The energy transfer points at which to compute the kernel, as a ``sample`` x 1 2D
+            array where ``sample`` is the number of points. Passed to `get_characteristics` for
+            the width.
+        mesh
+            The energy transfer mesh on which to evaluate the kernel.
+        displacement
+            The displacement of the kernel center, either a single value applied to every point
+            or a 1D array with one value per energy transfer.
+
+        Returns
+        -------
+        kernel
+            The Gaussian kernel evaluated on `mesh` for each point of `points`, as a ``sample`` x
+            ``len(mesh)`` array.
+        """
         new_mesh = np.zeros((len(points), len(mesh)))
         new_mesh[:, :] = mesh
 
