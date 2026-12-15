@@ -167,6 +167,9 @@ ignore = [
     # would like users to know where e.g. `InvalidModelError` might appear in public
     # API, even if it is technically raised by a private helper function.
     "DOC502", # documented-extraneous-exception
+    # Standard data-model methods like `__str__` do not need boilerplate docstrings;
+    # documented magic methods (e.g. `__call__`) remain checked by other D/DOC rules.
+    "undocumented-magic-method", # D105
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -186,7 +189,6 @@ ignore = [
     "D102",                        # undocumented-public-method
     "D103",                        # undocumented-public-function
     "D104",                        # undocumented-public-package
-    "D105",                        # undocumented-magic-method
 ]
 # Standalone scripts and Sphinx extensions are not importable packages
 "dev/**" = [
@@ -198,7 +200,6 @@ ignore = [
     "D102",                        # undocumented-public-method
     "D103",                        # undocumented-public-function
     "D104",                        # undocumented-public-package
-    "D105",                        # undocumented-magic-method
 ]
 "docs/**" = [
     "implicit-namespace-package",  # INP001 -- not a package
@@ -209,7 +210,6 @@ ignore = [
     "D102",                        # undocumented-public-method
     "D103",                        # undocumented-public-function
     "D104",                        # undocumented-public-package
-    "D105",                        # undocumented-magic-method
 ]
 
 [tool.ruff.lint.pydocstyle]

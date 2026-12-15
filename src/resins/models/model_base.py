@@ -327,14 +327,6 @@ class InstrumentModel(ABC):
         return self.broaden(points, data, *meshes)
 
     def __str__(self) -> str:
-        """
-        Return a string representation of the model.
-
-        Returns
-        -------
-        str
-            String representation of the model.
-        """
         return f"{type(self).__name__}(citation={self.citation})"
 
     @property

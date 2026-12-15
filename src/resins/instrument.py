@@ -234,14 +234,6 @@ class Instrument:
     default_model: str
 
     def __str__(self):
-        """
-        Return a string representation of the instrument.
-
-        Returns
-        -------
-        str
-            String representation of the instrument.
-        """
         return f"Instrument(name={self.name}, version={self.version})"
 
     @classmethod
