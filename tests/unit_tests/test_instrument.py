@@ -352,7 +352,7 @@ def test_unknown_model_argument_error_no_settings(instrument):
         version = instrument.version
 
         @staticmethod
-        def get_model_signature(model_name):  # ruff: ignore[unused-static-method-argument]
+        def get_model_signature(model_name):  # ruff: ignore[unused-static-method-parameter]
             return signature
 
     error = i.UnknownModelArgumentError({"bogus"}, "mock_v3", SettingsFreeInstrument())
