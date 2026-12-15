@@ -1,6 +1,5 @@
 """
-The [PyChop]_ :term:`model`, a 1D :term:`model` for direct-geometry 2D
-:term:`instruments<instrument>`.
+The [PyChop]_ :term:`model`, a 1D model for direct-geometry 2D :term:`instruments<instrument>`.
 
 [PyChop]_, originating from [Mantid]_ as a single :term:`model`, is here organised as a collection
 of models. These can be split into two types: the `PyChopModelFermi` :term:`model`, used for all
@@ -41,6 +40,8 @@ E2V = 437.393362604208619
 E2K = 0.48259640220781652
 SIGMA2FWHM = 2 * np.sqrt(2 * np.log(2))
 SIGMA2FWHMSQ = SIGMA2FWHM**2
+# Crossover energy (meV) between the low- and high-energy Ikeda-Carpenter decay regimes.
+ENERGY_REGIME_THRESHOLD = 130.0
 
 
 @dataclass(init=True, repr=True, frozen=True, slots=True)
@@ -156,7 +157,9 @@ class PyChopModelDataFermi(PyChopModelData):
 @dataclass(init=True, repr=True, frozen=True, slots=True)
 class PyChopModelDataNonFermi(PyChopModelData):
     """
-    Data for the PyChop :term:`models<model>` that do not have a :term:`Fermi chopper` :
+    Data for the PyChop :term:`models<model>` that do not have a :term:`Fermi chopper`.
+
+    Applies to:
 
     - `PyChopModelCNCS`
     - `PyChopModelLET`
@@ -381,7 +384,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         self, points: Float[np.ndarray, "energy_transfer dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
-        Computes the broadening width at each value of energy transfer given by `points`.
+        Compute the broadening width at each value of energy transfer given by `points`.
 
         The model approximates the broadening using the Gaussian distribution, so the returned
         widths are in the form of the standard deviation (sigma).
@@ -428,7 +431,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
     @staticmethod
     def _validate_e_init(e_init: float | None, model_data: PyChopModelData) -> float:
         """
-        Validates that the user-provided `e_init` is within the allowed range for this instrument.
+        Validate that the user-provided `e_init` is within the allowed range for this instrument.
 
         Parameters
         ----------
@@ -463,7 +466,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         cls, model_data: PyChopModelData, e_init: float, chopper_frequencies: list[int]
     ) -> tuple[Float[np.ndarray, " frequency"], Float[np.ndarray, " resolution"]]:
         """
-        Calculates the resolution on a coarse grid.
+        Calculate the resolution on a coarse grid.
 
         The grid consists of 40 equally spaced values between 0 meV and `e_init` meV.
 
@@ -506,7 +509,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         fake_frequencies: Float[np.ndarray, " frequency"],
     ) -> Float[np.ndarray, " resolution"]:
         """
-        Calculates the time squared FWHM in s^2 at the sample for all components.
+        Calculate the time squared FWHM in s^2 at the sample for all components.
 
         Parameters
         ----------
@@ -601,7 +604,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         e_init: float,
     ):
         """
-        Calculates the moderator contribution to the resolution squared, in FWHM.
+        Calculate the moderator contribution to the resolution squared, in FWHM.
 
         If the moderator data contains the experimentally measured widths, and the `e_init` lies
         within the measured range of wavelengths, the result is obtained via interpolation of the
@@ -716,15 +719,20 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         s1: float, s2: float, b1: float, b2: float, e_mod: float, e_init: float
     ) -> float:
         """
-        Calculates the moderator time width based on the Ikeda-Carpenter distribution.
+        Calculate the moderator time width based on the Ikeda-Carpenter distribution.
 
         Parameters
         ----------
         s1
+            First Ikeda-Carpenter Gaussian broadening parameter.
         s2
+            Second Ikeda-Carpenter Gaussian broadening parameter.
         b1
+            Ikeda-Carpenter decay parameter for the low-energy regime.
         b2
+            Ikeda-Carpenter decay parameter for the high-energy regime.
         e_mod
+            Characteristic moderator energy parameter.
         e_init
             The initial energy, as selected by the user.
 
@@ -735,7 +743,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         """
         sig = np.sqrt(s1**2 + s2**2 * 81.8048 / e_init)
         a = 4.37392e-4 * sig * np.sqrt(e_init)
-        b = b2 if e_init > 130.0 else b1
+        b = b2 if e_init > ENERGY_REGIME_THRESHOLD else b1
         r = np.exp(-e_init / e_mod)
         return (3.0 / a**2 + (r * (2.0 - r)) / b**2) * 1e-12 * SIGMA2FWHMSQ
 
@@ -751,7 +759,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         choppers: dict[str, FermiChopper | DiskChopper],
     ) -> tuple[float, float, float]:
         """
-        Determines various distances in the instrument.
+        Determine various distances in the instrument.
 
         The choppers in `PyChopModelData` must be present in the order of increasing distance from
         the moderator.
@@ -787,7 +795,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         e_init: float,
     ) -> Float[np.ndarray, " detector_width_squared"]:
         """
-        Calculates the detector contribution to the resolution squared, in FWHM.
+        Calculate the detector contribution to the resolution squared, in FWHM.
 
         Parameters
         ----------
@@ -834,7 +842,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
     @staticmethod
     def _get_he_detector_width_squared(alf: Float[np.ndarray, " ALF"]) -> Float[np.ndarray, " VX"]:
         """
-        Calculates the helium detector contribution to the resolution squared, in FWHM.
+        Calculate the helium detector contribution to the resolution squared, in FWHM.
 
         T.G.Perring 6/4/90
 
@@ -939,7 +947,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
     @staticmethod
     def _get_sample_width_squared(sample_data: Sample) -> float:
         """
-        Calculates the sample contribution to the resolution squared, in FWHM.
+        Calculate the sample contribution to the resolution squared, in FWHM.
 
         Parameters
         ----------
@@ -957,8 +965,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
 
 class PyChopModelFermi(PyChopModel):
     """
-    PyChop :term:`model` of 2D direct-geometry INS :term:`instruments<instrument>` that use a
-    :term:`Fermi chopper`.
+    PyChop :term:`model` of 2D direct-geometry INS instruments with a :term:`Fermi chopper`.
 
     Models the :term:`resolution` as a function of energy transfer (frequencies) only, with the
     output :term:`model` being a Gaussian. This is done by computing the contribution of each part
@@ -1026,6 +1033,14 @@ class PyChopModelFermi(PyChopModel):
 
     @property
     def polynomial(self) -> Polynomial:
+        """
+        Return the fitted resolution polynomial.
+
+        Returns
+        -------
+        polynomial
+            The fitted resolution polynomial.
+        """
         return self._polynomial
 
     @classmethod
@@ -1033,7 +1048,7 @@ class PyChopModelFermi(PyChopModel):
         cls, model_data: PyChopModelDataFermi, e_init: float, chopper_frequency: list[int]
     ) -> tuple[float, None]:
         """
-        Calculates the Fermi chopper contribution to the resolution squared, in FWHM.
+        Calculate the Fermi chopper contribution to the resolution squared, in FWHM.
 
         Parameters
         ----------
@@ -1103,7 +1118,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
         frequencies: list[int], model_data: PyChopModelDataNonFermi
     ) -> Float[np.ndarray, " chopper_frequencies"]:
         """
-        Calculates the frequency of each chopper making up this instrument.
+        Calculate the frequency of each chopper making up this instrument.
 
         Different instruments are set up differently; usually, at least one of the choppers is
         controllable by the user, and others are run at constant frequencies. However, in some
@@ -1133,7 +1148,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
         cls, model_data: PyChopModelDataNonFermi, e_init: float, chopper_frequency: list[int]
     ) -> list[list[Float[np.ndarray, " times"]]]:
         """
-        Calculates the chop times of the first and last choppers.
+        Calculate the chop times of the first and last choppers.
 
         This information can be used to compute the chopper contribution to the resolution. If the
         instrument contains only one chopper, a fake chopper is prepended.
@@ -1254,7 +1269,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
         cls, model_data: PyChopModelDataNonFermi, e_init: float, chopper_frequency: list[int]
     ) -> tuple[float, float]:
         """
-        Calculates the chopper contribution to the resolution squared, in FWHM.
+        Calculate the chopper contribution to the resolution squared, in FWHM.
 
         Parameters
         ----------
@@ -1358,6 +1373,14 @@ class PyChopModelCNCS(PyChopModelNonFermi):
 
     @property
     def polynomial(self):
+        """
+        Return the fitted resolution polynomial.
+
+        Returns
+        -------
+        polynomial
+            The fitted resolution polynomial.
+        """
         return self._polynomial
 
 
@@ -1449,6 +1472,14 @@ class PyChopModelLET(PyChopModelNonFermi):
 
     @property
     def polynomial(self):
+        """
+        Return the fitted resolution polynomial.
+
+        Returns
+        -------
+        polynomial
+            The fitted resolution polynomial.
+        """
         return self._polynomial
 
 

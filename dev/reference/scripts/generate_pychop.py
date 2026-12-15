@@ -67,7 +67,7 @@ class PyChopEvaluator:
             PyChopEvaluator._active = self
 
     def set_frequencies(self, frequencies) -> None:
-        """Raises ValueError if PyChop rejects the frequencies."""
+        """Raise ValueError if PyChop rejects the frequencies."""
         self._activate()
         self.instrument.setFrequency([float(f) for f in frequencies])
 
@@ -86,8 +86,11 @@ class PyChopEvaluator:
             )
 
     def ei_accepted(self, e_init: float) -> bool:
-        """Whether PyChop's ``setEi`` accepts the energy (a GUI-level check, not used by
-        ``getResolution``)."""
+        """
+        Return whether PyChop's ``setEi`` accepts the energy.
+
+        This is a GUI-level check, not used by ``getResolution``.
+        """
         self._activate()
         try:
             self.chopper_system.setEi(e_init)

@@ -16,7 +16,7 @@ class ValidationError(Exception):
 
 def validate_top_level(data: dict, header: str) -> None:
     """
-    Validates the top-level of the `data` dictionary.
+    Validate the top-level of the `data` dictionary.
 
     Parameters
     ----------
@@ -57,7 +57,7 @@ def validate_top_level(data: dict, header: str) -> None:
 
 def validate_version_dict(version_dict: dict, header: str) -> None:
     """
-    Validates the second level of the data file, the dictionary inside the ``version`` key.
+    Validate the second level of the data file, the dictionary inside the ``version`` key.
 
     Parameters
     ----------
@@ -79,8 +79,7 @@ def validate_version_dict(version_dict: dict, header: str) -> None:
 
 def validate_version(version: dict, header: str) -> None:
     """
-    Validates the third level of the data file, the dictionary inside a key representing a
-    particular version.
+    Validate the third level of the data file (a particular version dictionary).
 
     Parameters
     ----------
@@ -100,7 +99,7 @@ def validate_version(version: dict, header: str) -> None:
 
 def validate_models_dict(models_dict: dict, header: str) -> None:
     """
-    Validates the fourth level of the data file, the dictionary inside the ``models`` key.
+    Validate the fourth level of the data file, the dictionary inside the ``models`` key.
 
     Parameters
     ----------
@@ -177,8 +176,7 @@ def validate_models_dict(models_dict: dict, header: str) -> None:
 
 def validate_model(model: dict, header: str) -> None:
     """
-    Validates the fifth level of the data file, the dictionary inside a key representing a
-    particular model.
+    Validate the fifth level of the data file (a particular model dictionary).
 
     Parameters
     ----------
@@ -226,7 +224,7 @@ def validate_model(model: dict, header: str) -> None:
 
 def validate_configurations_dict(configurations_dict: dict, header: str) -> None:
     """
-    Validates the sixth level of the data file, the dictionary inside the ``configurations`` key.
+    Validate the sixth level of the data file, the dictionary inside the ``configurations`` key.
 
     Parameters
     ----------
@@ -250,8 +248,7 @@ def validate_configurations_dict(configurations_dict: dict, header: str) -> None
 
 def validate_configuration(configuration: dict, header: str) -> None:
     """
-    Validates the seventh level of the data file, the dictionary inside a key representing a
-    particular configuration.
+    Validate the seventh level of the data file (a particular configuration dictionary).
 
     Parameters
     ----------
@@ -288,8 +285,9 @@ def validate_configuration(configuration: dict, header: str) -> None:
 
 def validate_with_resins(data: dict) -> None:
     """
-    Validates the ``data`` dictionary using ResINS by attempting to create the instrument and
-    ``ModelData``.
+    Validate the ``data`` dictionary using ResINS.
+
+    Attempt to create the instrument and ``ModelData``.
 
     Parameters
     ----------
@@ -332,7 +330,7 @@ def validate_with_resins(data: dict) -> None:
 
 
 def _default_paths():
-    """Get instrument data yaml files from this package"""
+    """Get instrument data yaml files from this package."""
     data_dir = Path(__file__).parent.parent / "src/resins/instrument_data"
     return list(data_dir.glob("*.yaml"))
 
@@ -345,7 +343,7 @@ def main(
     skip_resins: bool = False,
 ) -> None:
     """
-    Validates (all) the file(s) found at `path`.
+    Validate (all) the file(s) found at `path`.
 
     Parameters
     ----------

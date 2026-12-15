@@ -113,7 +113,7 @@ class PantherAbINSModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
         self, points: Float[np.ndarray, "energy_transfer dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
-        Computes the broadening width at each value of energy transfer given by `points`.
+        Compute the broadening width at each value of energy transfer given by `points`.
 
         The model approximates the broadening using the Gaussian distribution, so the returned
         widths are in the form of the standard deviation (sigma).

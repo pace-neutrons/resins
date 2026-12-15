@@ -46,7 +46,7 @@ dev = [
     {include-group = "test"},
 ]
 lint = [
-    "ruff ~= 0.17.6",
+    "ruff ~= 0.17.7",
 ]
 test = [
     "pytest >= 8.3.2",
@@ -83,7 +83,7 @@ testpaths = ["tests"]
 empty_parameter_set_mark = "fail_at_collect"
 
 [tool.ruff]
-required-version = ">=0.17.6,<0.18"
+required-version = ">=0.17.7,<0.18"
 line-length = 100
 
 [tool.ruff.lint]
@@ -148,6 +148,8 @@ select = [
     "DOC201",  # docstring-missing-returns (preview)
     "DOC501",  # docstring-missing-exception (preview)
     "DOC502",  # docstring-extraneous-exception (preview, ignored: see below)
+    "D",       # pydocstyle
+    "D417",    # undocumented-param (disabled by numpy convention)
 ]
 
 ignore = [
@@ -158,39 +160,45 @@ ignore = [
     # to force forward-annotation-syntax-error; jaxtyping ignores the whitespace.
     # https://docs.kidger.site/jaxtyping/faq/#flake8-or-ruff-are-throwing-an-error
     "forward-annotation-syntax-error", # F722
-    # Formatter-owned: `ruff format` inserts the trailing commas this rule
-    # demands, so enabling it only fights the formatter (and is superseded by it).
+    # Conflicts with `ruff format`
     "missing-trailing-comma", # COM812
     # This rule forbids documenting exceptions propagated from lower function calls.  We
     # would like users to know where e.g. `InvalidModelError` might appear in public
     # API, even if it is technically raised by a private helper function.
-    "DOC502", # documented-extraneous-exception
+    "docstring-extraneous-exception", # DOC502
+    # Standard methods like `__str__` do not generally benefit from docstrings.  We
+    # should still include them where useful, but ruff can't enforce that.
+    "undocumented-magic-method", # D105
 ]
 
 [tool.ruff.lint.per-file-ignores]
 # Sphinx defines `copyright` as a required module-level string in conf.py.
 "docs/source/conf.py" = ["builtin-variable-shadowing"] # A001
 "src/resins/models/pychop.py" = ["line-contains-todo"] # FIX002
+# Non-public-API trees do not need full API docstring coverage.
+"{tests,dev,docs}/**" = [
+    "docstring-missing-returns",   # DOC201
+    "docstring-missing-exception", # DOC501
+    "undocumented-public-module",  # D100
+    "undocumented-public-class",   # D101
+    "undocumented-public-method",  # D102
+    "undocumented-public-function", # D103
+    "undocumented-public-package", # D104
+]
+# Standalone scripts and Sphinx extensions are not importable packages.
+"{dev,docs}/**" = [
+    "implicit-namespace-package",  # INP001 -- not a package
+]
 "tests/**" = [
     "assert",                   # S101   -- pytest assert
     "unused-function-argument", # ARG001 -- pytest fixtures
     "unused-method-argument",   # ARG002 -- stubs implementing InstrumentModel
     # Unit tests may extract useful data from private members, or test private methods
     "private-member-access", # SLF001
-    "docstring-missing-returns",   # DOC201 -- not public API
-    "docstring-missing-exception", # DOC501 -- not public API
 ]
-# Standalone scripts and Sphinx extensions are not importable packages
-"dev/**" = [
-    "implicit-namespace-package",  # INP001 -- not a package
-    "docstring-missing-returns",   # DOC201 -- not public API
-    "docstring-missing-exception", # DOC501 -- not public API
-]
-"docs/**" = [
-    "implicit-namespace-package",  # INP001 -- not a package
-    "docstring-missing-returns",   # DOC201 -- not public API
-    "docstring-missing-exception", # DOC501 -- not public API
-]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
 
 [tool.ruff.lint.pep8-naming]
 # Physics conventions violating snake_case, and variables from "borrowed" code

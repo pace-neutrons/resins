@@ -1,6 +1,8 @@
 """
-The main entry-point to the library - contains the `Instrument` class used for managing all data and
-computing :term:`resolution functions<resolution function>`.
+Main entry-point to the library.
+
+Contains the `Instrument` class used for managing all data and computing
+:term:`resolution functions<resolution function>`.
 """
 
 from __future__ import annotations
@@ -77,8 +79,7 @@ class InvalidModelError(Exception):
 
 class InvalidConfigurationError(Exception):
     """
-    An Exception representing an invalid user input for the :term:`configuration` of a :term:`model`
-    of an :term:`instrument`.
+    Exception for invalid :term:`configuration` input on a :term:`model` of an :term:`instrument`.
 
     This class does not support an arbitrary message; instead the message is constructed in here
     from the provided information.
@@ -126,8 +127,7 @@ class InvalidConfigurationError(Exception):
 
 class UnknownModelArgumentError(TypeError):
     """
-    An Exception representing an unknown keyword argument passed to
-    `Instrument.get_resolution_function`.
+    Exception for an unknown keyword argument passed to `Instrument.get_resolution_function`.
 
     Raised when a keyword argument is neither a :term:`configuration<configuration>` of the model
     nor a :term:`setting<setting>` accepted by that model. This is almost always a misspelled name.
@@ -182,15 +182,13 @@ class UnknownModelArgumentError(TypeError):
 
 
 class InvalidVersionError(Exception):
-    """An Exception representing an invalid user input for the :term:`version`
-    of an instrument."""
+    """Exception representing an invalid user input for the :term:`version` of an instrument."""
 
 
 @dataclasses.dataclass(init=True, repr=True, frozen=True, slots=True)
 class Instrument:
     """
-    Instrument is a representation of a physical :term:`INS` :term:`instrument`, containing all its
-    associated data.
+    Representation of a physical :term:`INS` :term:`instrument` and its associated data.
 
     To be precise, it holds all information about one :term:`version` of an :term:`instrument` (for
     more about :term:`instrument` versions, see :doc:`/instruments`), which makes it the centrepiece
@@ -241,7 +239,7 @@ class Instrument:
     @classmethod
     def available_instruments(cls) -> list[str]:
         """
-        Lists all :term:`INS` :term:`instruments<instrument>` currently available.
+        List all :term:`INS` :term:`instruments<instrument>` currently available.
 
         Returns
         -------
@@ -253,7 +251,7 @@ class Instrument:
     @classmethod
     def _available_versions(cls, path: str) -> tuple[list[str], str]:
         """
-        Lists the names of all versions of the INS instrument contained in the file found at `path`.
+        List the names of all versions of the INS instrument contained in the file at `path`.
 
         Parameters
         ----------
@@ -279,8 +277,9 @@ class Instrument:
     @classmethod
     def available_versions(cls, instrument_name: str) -> tuple[list[str], str]:
         """
-        Lists the names of all :term:`versions<version>` available for an :term:`INS`
-        :term:`instrument`, as well as the default :term:`version`.
+        List all :term:`versions<version>` available for an :term:`INS` :term:`instrument`.
+
+        Also returns the default :term:`version`.
 
         Parameters
         ----------
@@ -313,7 +312,7 @@ class Instrument:
     @classmethod
     def from_file(cls, path: str, version: str | None = None) -> Instrument:
         """
-        Instantiates an `Instrument` from the data loaded from the file found at `path`.
+        Instantiate an `Instrument` from the data loaded from the file found at `path`.
 
         Please note that while this method is a part of the public API, it is marked as being for
         advanced use only. For most use cases, use the `from_default` method.
@@ -374,8 +373,9 @@ class Instrument:
     @classmethod
     def from_default(cls, name: str, version: str | None = None) -> Instrument:
         """
-        Instantiates an `Instrument` class with the data of the `name` :term:`INS`
-        :term:`instrument` and its `version`.
+        Instantiate an `Instrument` with data for the `name` :term:`INS` :term:`instrument`.
+
+        Loads the specified `version`, or the default version if `version` is omitted.
 
         This is the primary, recommended way of instantiating the `Instrument` class. It loads the
         instrument data as curated in this library for a particular :term:`version` of an
@@ -417,8 +417,7 @@ class Instrument:
     @staticmethod
     def _get_file(instrument_name: str) -> tuple[str, str | None]:
         """
-        Private method for obtaining the path to the default file corresponding to
-        `instrument_name`.
+        Obtain the path to the default file corresponding to `instrument_name`.
 
         This method is mostly a wrapper around the ``INSTRUMENT_MAP`` dictionary. Therefore, it also
         provides the functionality that `instrument_name` does not have to be a unique "instrument",
@@ -457,7 +456,7 @@ class Instrument:
 
     def get_model_data(self, model_name: str | None = None, **kwargs) -> ModelData:
         """
-        Retrieves the physical parameters associated with the specified `model_name`.
+        Retrieve the physical parameters associated with the specified `model_name`.
 
         This method can be used for inspecting the parameters of a particular :term:`model`, though
         it cannot be used to modify them. It returns a subclass of the
@@ -538,7 +537,7 @@ class Instrument:
 
     def _reject_unknown_settings(self, model_name: str, remaining: dict) -> None:
         """
-        Raises `UnknownModelArgumentError` for any argument that is not a setting of the model.
+        Raise `UnknownModelArgumentError` for any argument that is not a setting of the model.
 
         Parameters
         ----------
@@ -558,7 +557,7 @@ class Instrument:
 
     def _build_model_data(self, model: dict, configuration_kwargs: dict) -> ModelData:
         """
-        Builds the `ModelData` for a model from already-selected configuration options.
+        Build the `ModelData` for a model from already-selected configuration options.
 
         Parameters
         ----------
@@ -597,7 +596,7 @@ class Instrument:
 
     def _resolve_model(self, model_name: str) -> tuple[dict, str]:
         """
-        Returns the data for the `model_name` model, taking into account aliases.
+        Return the data for the `model_name` model, taking into account aliases.
 
         Parameters
         ----------
@@ -631,7 +630,7 @@ class Instrument:
 
     def get_resolution_function(self, model_name: str | None = None, **kwargs) -> InstrumentModel:
         """
-        Generates a :term:`resolution function`, as modelled by the `model_name` :term:`model`.
+        Generate a :term:`resolution function`, as modelled by the `model_name` :term:`model`.
 
         This method is the main use case of the `Instrument` class. It generates a callable object
         that, when called, returns the :term:`resolution` of the :term:`instrument` at an energy
@@ -714,8 +713,7 @@ class Instrument:
 
     def get_model_signature(self, model_name: str | None = None) -> Signature:
         """
-        Constructs a call signature for the `get_resolution_function` method with a specific
-        :term:`model`.
+        Construct a call signature for `get_resolution_function` with a specific :term:`model`.
 
         This method provides a programmatic way of inspecting the call signature of the
         `get_resolution_function` method required when calling it for the `model_name`
@@ -810,8 +808,7 @@ class Instrument:
     @property
     def available_models(self) -> list[str]:
         """
-        A list of :term:`models<model>` available for this :term:`version` of this
-        :term:`instrument`.
+        List of :term:`models<model>` available for this :term:`version` of this :term:`instrument`.
 
         Only includes the recommended version of each model - does not list all versions of all
         models.
@@ -826,8 +823,7 @@ class Instrument:
     @property
     def all_available_models(self) -> list[str]:
         """
-        A list of all :term:`models<model>` available for this :term:`version` of this
-        :term:`instrument`.
+        List of all :term:`models<model>` available for this :term:`instrument` :term:`version`.
 
         Includes both all the versions of all models (see `Instrument.available_unique_models` and
         the recommended versions (see `Instrument.available_models`).
@@ -842,8 +838,7 @@ class Instrument:
     @property
     def available_unique_models(self) -> list[str]:
         """
-        A list of all unique :term:`models<model>` available for this :term:`version` of this
-        :term:`instrument`.
+        List of unique :term:`models<model>` available for this :term:`instrument` :term:`version`.
 
         Only includes the versioned models, i.e. lists all versions of all models, but does not list
         the recommended models.
@@ -857,8 +852,7 @@ class Instrument:
 
     def format_available_models_and_configurations(self) -> str:
         """
-        Formats all available :term:`models<model>` and :term:`configurations<configuration>` into a
-        table.
+        Format available :term:`models<model>` and :term:`configurations<configuration>` as a table.
 
         The table shows each :term:`model` and either which other :term:`model` it is an alias for,
         or all the :term:`configurations<configuration>` required by that :term:`model`.
@@ -884,8 +878,7 @@ class Instrument:
 
     def format_available_models_options(self) -> str:
         """
-        Formats all available :term:`models<model>`, :term:`configurations<configuration>`, and
-        :term:`options<option>` into a table.
+        Format available models, configurations, and options into a table.
 
         The table shows each :term:`model` and either which other :term:`model` it is an alias for,
         or all the :term:`configurations<configuration>` required by that :term:`model`. In the
@@ -935,8 +928,7 @@ class Instrument:
 
     def possible_configurations_for_model(self, model_name: str) -> list[str]:
         """
-        Returns all the :term:`configurations<configuration>` that the `model_name` :term:`model`
-        supports.
+        Return all :term:`configurations<configuration>` supported by `model_name`.
 
         Parameters
         ----------
@@ -957,8 +949,7 @@ class Instrument:
 
     def possible_options_for_model(self, model_name: str) -> dict[str, list[str]]:
         """
-        Returns a dictionary mapping all the :term:`configurations<configuration>` of the
-        `model_name` :term:`model` to their :term:`options<option>`.
+        Return a mapping from :term:`configurations<configuration>` of `model_name` to options.
 
         Parameters
         ----------
@@ -986,8 +977,7 @@ class Instrument:
         self, model_name: str, configuration: str
     ) -> list[str]:
         """
-        Lists each :term:`option` that can be chosen for a given :term:`configuration` of the
-        `model_name` :term:`model`.
+        List each :term:`option` for a :term:`configuration` of the `model_name` :term:`model`.
 
         Parameters
         ----------
@@ -1021,8 +1011,7 @@ class Instrument:
     @staticmethod
     def _get_options(configuration: dict[str, str | dict]) -> list[str]:
         """
-        Retrieves all the possible options from
-        ``self._models[model_name]['configurations'][configuration]``.
+        Retrieve all possible options from a configuration dictionary.
 
         Private method that takes the subset of the raw data in ``_models`` that corresponds to one
         configuration of one model, and lists the options, ignoring the ``default_configuration``
@@ -1043,9 +1032,7 @@ class Instrument:
 
     def default_option_for_configuration(self, model_name: str, configuration: str) -> str:
         """
-        Returns the default :term:`option` for the `configuration` :term:`configuration` of the
-        `model_name`
-        :term:`model` of this :term:`instrument`.
+        Return the default :term:`option` for `configuration` of `model_name`.
 
         Parameters
         ----------
@@ -1079,7 +1066,7 @@ class Instrument:
 
 def _format_table(contents: list[list[str]], padding: int = 4) -> str:
     """
-    Formats `contents` into a table.
+    Format `contents` into a table.
 
     Parameters
     ----------
@@ -1120,7 +1107,7 @@ def _format_table(contents: list[list[str]], padding: int = 4) -> str:
 
 def _split_on_model(contents: np.ndarray) -> Iterator[list[list[str]]]:
     """
-    Break the table lines into chunks where the first column is occupied
+    Break the table lines into chunks where the first column is occupied.
 
     Parameters
     ----------
