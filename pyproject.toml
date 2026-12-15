@@ -148,6 +148,8 @@ select = [
     "DOC201",  # docstring-missing-returns (preview)
     "DOC501",  # docstring-missing-exception (preview)
     "DOC502",  # docstring-extraneous-exception (preview, ignored: see below)
+    "D",       # pydocstyle (numpy convention)
+    "D417",    # undocumented-param (disabled by numpy convention, re-enabled explicitly)
 ]
 
 ignore = [
@@ -179,18 +181,39 @@ ignore = [
     "private-member-access", # SLF001
     "docstring-missing-returns",   # DOC201 -- not public API
     "docstring-missing-exception", # DOC501 -- not public API
+    "D100",                        # undocumented-public-module
+    "D101",                        # undocumented-public-class
+    "D102",                        # undocumented-public-method
+    "D103",                        # undocumented-public-function
+    "D104",                        # undocumented-public-package
+    "D105",                        # undocumented-magic-method
 ]
 # Standalone scripts and Sphinx extensions are not importable packages
 "dev/**" = [
     "implicit-namespace-package",  # INP001 -- not a package
     "docstring-missing-returns",   # DOC201 -- not public API
     "docstring-missing-exception", # DOC501 -- not public API
+    "D100",                        # undocumented-public-module
+    "D101",                        # undocumented-public-class
+    "D102",                        # undocumented-public-method
+    "D103",                        # undocumented-public-function
+    "D104",                        # undocumented-public-package
+    "D105",                        # undocumented-magic-method
 ]
 "docs/**" = [
     "implicit-namespace-package",  # INP001 -- not a package
     "docstring-missing-returns",   # DOC201 -- not public API
     "docstring-missing-exception", # DOC501 -- not public API
+    "D100",                        # undocumented-public-module
+    "D101",                        # undocumented-public-class
+    "D102",                        # undocumented-public-method
+    "D103",                        # undocumented-public-function
+    "D104",                        # undocumented-public-package
+    "D105",                        # undocumented-magic-method
 ]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
 
 [tool.ruff.lint.pep8-naming]
 # Physics conventions violating snake_case, and variables from "borrowed" code

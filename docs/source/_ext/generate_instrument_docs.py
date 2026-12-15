@@ -11,7 +11,7 @@ MAX = 2**31
 
 
 def main():
-    """Creates a page for each instrument based on its yaml data."""
+    """Create a page for each instrument based on its yaml data."""
     instruments = [instr for instr, (_, version) in INSTRUMENT_MAP.items() if version is None]
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,7 @@ def main():
 
 def generate_rst(data):
     """
-    Generates the automatic .rst page for an instrument, based on the yaml data.
+    Generate the automatic .rst page for an instrument, based on the yaml data.
 
     Parameters
     ----------
@@ -135,8 +135,9 @@ def generate_rst(data):
 
 def generate_data_section(data: dict, target_role: str = ":iref:target:"):
     """
-    Generates the data section of an instrument's documentation, effectively reproducing
-    `yaml.dump` but with sphinx roles injected to serve as targets for links.
+    Generate the data section of an instrument's documentation.
+
+    Effectively reproduces `yaml.dump` with sphinx roles injected to serve as targets for links.
 
     Parameters
     ----------
@@ -213,7 +214,7 @@ def generate_data_section(data: dict, target_role: str = ":iref:target:"):
 
 
 def format_value(value):
-    """Puts strings into quotes"""
+    """Put strings into quotes."""
     return f'"{value}"' if isinstance(value, str) else value
 
 
@@ -246,7 +247,7 @@ def add_parameters(parameters: dict, depth: int = 4) -> str:
 
 def get_link(*keys) -> str:
     """
-    Formats a cross-reference link from `keys`.
+    Format a cross-reference link from `keys`.
 
     Parameters
     ----------

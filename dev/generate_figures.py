@@ -9,7 +9,7 @@
 # resins = { path = "../" }
 # ///
 
-"""Generate schematic figures used in docs"""
+"""Generate schematic figures used in docs."""
 
 from pathlib import Path
 

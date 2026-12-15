@@ -36,9 +36,7 @@ class InvalidInputError(Exception):
 
 
 class InvalidPointsError(Exception):
-    """
-    A custom Exception, common to all models, signaling that the user-provided points are invalid.
-    """
+    """Custom Exception, common to all models, signaling invalid user-provided points."""
 
 
 @dataclass(init=True, repr=True, frozen=True, slots=True, kw_only=True)
@@ -178,8 +176,7 @@ class InstrumentModel(ABC):
         self, points: Float[np.ndarray, "sample dimension"]
     ) -> dict[str, Float[np.ndarray, " sample"]]:
         """
-        Computes the characteristics of the broadening function at each point in [w, Q] space
-        provided.
+        Compute characteristics of the broadening function at each point in [w, Q] space.
 
         Parameters
         ----------
@@ -204,8 +201,7 @@ class InstrumentModel(ABC):
         *meshes: list[Float[np.ndarray, " mesh"]],
     ) -> Float[np.ndarray, " ..."]:
         """
-        Computes the kernel centered on zero on the provided `meshes` at each point in [w, Q] space
-        (`points`) provided.
+        Compute the kernel centered on zero on `meshes` at each point in [w, Q] space.
 
         Parameters
         ----------
@@ -237,8 +233,7 @@ class InstrumentModel(ABC):
         *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, " ..."]:
         """
-        Computes the broadening peak on the provided `meshes` at each point in the [w, Q] space
-        (`points`) provided, centered on that point.
+        Compute the broadening peak on `meshes` at each point in [w, Q] space.
 
         Parameters
         ----------
@@ -332,6 +327,14 @@ class InstrumentModel(ABC):
         return self.broaden(points, data, *meshes)
 
     def __str__(self) -> str:
+        """
+        Return a string representation of the model.
+
+        Returns
+        -------
+        str
+            String representation of the model.
+        """
         return f"{type(self).__name__}(citation={self.citation})"
 
     @property
@@ -350,7 +353,7 @@ class InstrumentModel(ABC):
         self, model_data: ModelData, settings: dict[str, int | float | None]
     ) -> dict[str, int | float]:
         """
-        Validates the user-provided `settings` against the models restrictions and fills in defaults
+        Validate user-provided `settings` against model restrictions and fill in defaults.
 
         Parameters
         ----------

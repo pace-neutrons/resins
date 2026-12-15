@@ -1,3 +1,5 @@
+"""Idealised instrument resolution models."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -13,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class StaticSnappedPeaksMixin:
-    """Mixin providing a get_peak() by copying kernel to nearest bins
+    """Mixin providing a get_peak() by copying kernel to nearest bins.
 
     This results in 'snapping' to the nearest bin rather than a more accurate evaluation at the true
     point position. However it also eliminates surprising changes to the kernel shape based on the
@@ -133,7 +135,7 @@ class GenericBoxcar1DModel(StaticSnappedPeaksMixin, SimpleBroaden1DMixin, Instru
         self, points: Float[np.ndarray, "sample dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sample"]]:
         """
-        Returns the broadening width at each value of energy transfer given by `points`.
+        Return the broadening width at each value of energy transfer given by `points`.
 
         This model is a static test model, so it returns the same width for each value of `points`,
         which is in the form of the width of a Boxcar kernel.
@@ -161,8 +163,7 @@ class GenericBoxcar1DModel(StaticSnappedPeaksMixin, SimpleBroaden1DMixin, Instru
         mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Computes the Boxcar (square) kernel centered on zero on the provided `mesh` at each value of
-        `points` (energy transfer or momentum scalar).
+        Compute the Boxcar (square) kernel centered on zero on `mesh` at each `points` value.
 
         Note that these kernels will always consist of an odd-integer number of full-height samples,
         approximately ``width`` wide, moving directly to zero at the surrounding samples. The area
@@ -237,7 +238,7 @@ class GenericTriangle1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, Inst
         self, points: Float[np.ndarray, "sample dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sample"]]:
         """
-        Returns the broadening width at each value of energy transfer given by `points`.
+        Return the broadening width at each value of energy transfer given by `points`.
 
         This model is a static test model, so it returns the same width for each value of `points`,
         which is in the form of the Full-Width Half-Maximum of a Triangle model.
@@ -262,8 +263,7 @@ class GenericTriangle1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, Inst
         mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Computes the Triangle kernel centered on zero on the provided `mesh` at each value of
-        `points` (energy transfer or momentum scalar).
+        Compute the Triangle kernel centered on zero on `mesh` at each `points` value.
 
         Note that shape and area are only exactly correct when FHWM equals an integer number of
         bins.
@@ -350,8 +350,7 @@ class GenericTrapezoid1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, Ins
         self, points: Float[np.ndarray, "sample dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sample"]]:
         """
-        Returns the characteristics of a Trapezoid function for each value of energy transfer given
-        by `points`.
+        Return the characteristics of a Trapezoid function for each `points` value.
 
         This model is a static test model, so it returns the same characteristics for each value
         of `points`. A Trapezoid model has two characteristics:
@@ -382,8 +381,7 @@ class GenericTrapezoid1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, Ins
         mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Computes the Trapezoid kernel centered on zero on the provided `mesh` at each value of
-        `points` (energy transfer or momentum scalar).
+        Compute the Trapezoid kernel centered on zero on `mesh` at each `points` value.
 
         Note that shape and area are only exactly correct when base lengths correspond to an even
         number of bin widths.
@@ -459,7 +457,7 @@ class GenericGaussian1DModel(SimpleBroaden1DMixin, GaussianKernel1DMixin, Instru
         self, points: Float[np.ndarray, "sample dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sample"]]:
         """
-        Returns the broadening width at each value of energy transfer given by `points`.
+        Return the broadening width at each value of energy transfer given by `points`.
 
         This model is a static test model, so it returns the same width for each value of `points`,
         which is in the form of the standard deviation (sigma) of a Gaussian model.
@@ -524,7 +522,7 @@ class GenericLorentzian1DModel(SimpleBroaden1DMixin, InstrumentModel):
         self, points: Float[np.ndarray, "sample dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sample"]]:
         """
-        Returns the broadening width at each value of energy transfer given by `points`.
+        Return the broadening width at each value of energy transfer given by `points`.
 
         This model is a static test model, so it returns the same width for each value of `points`,
         which is in the form of the Full-Width Half-Maximum of a Lorentzian model.
@@ -549,8 +547,7 @@ class GenericLorentzian1DModel(SimpleBroaden1DMixin, InstrumentModel):
         mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Computes the Lorentzian kernel centered on zero on the provided `mesh` at each value of
-        `points` (energy transfer or momentum scalar).
+        Compute the Lorentzian kernel centered on zero on `mesh` at each `points` value.
 
         Parameters
         ----------
@@ -575,8 +572,7 @@ class GenericLorentzian1DModel(SimpleBroaden1DMixin, InstrumentModel):
         mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Computes the Lorentzian kernel on the provided `mesh` at each value of the `points`
-        energy transfer.
+        Compute the Lorentzian kernel on `mesh` at each `points` energy transfer.
 
         Parameters
         ----------

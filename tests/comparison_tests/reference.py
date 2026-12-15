@@ -54,7 +54,7 @@ class ReferenceFile:
         return self.metadata["frequency_settings"]
 
     def frequencies(self, case_index: int) -> list[int]:
-        """The chopper frequencies of case ``case_index``.
+        """Return the chopper frequencies of case ``case_index``.
 
         Returns ``f0``, ``f1`` where used (0 marks unused).
         """

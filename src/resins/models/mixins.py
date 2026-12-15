@@ -1,6 +1,5 @@
 """
-Mixins providing generic implementations for
-`~resins.models.model_base.InstrumentModel` methods.
+Mixins providing generic implementations for `~resins.models.model_base.InstrumentModel` methods.
 
 The classes defined here are mixins to be used by specific models via multiple inheritance, allowing
 common code to be shared between models. Please note, however, that when doing this, the mixin
@@ -43,8 +42,7 @@ class GaussianKernel1DMixin:
         mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Computes the Gaussian kernel centered on zero on the provided `mesh` at each (energy
-        transfer or momentum scalar) point in `points`.
+        Compute the Gaussian kernel centered on zero on `mesh` at each point in `points`.
 
         Parameters
         ----------
@@ -69,8 +67,7 @@ class GaussianKernel1DMixin:
         mesh: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         r"""
-        Computes the Gaussian broadening peak on the provided `mesh` at each (energy transfer or
-        momentum scalar) point in `points`.
+        Compute the Gaussian broadening peak on `mesh` at each point in `points`.
 
         Parameters
         ----------
@@ -97,7 +94,7 @@ class GaussianKernel1DMixin:
         displacement: float | Float[np.ndarray, " sample"] = 0.0,
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Computes the kernel using the specified `displacement`.
+        Compute the kernel using the specified `displacement`.
 
         Parameters
         ----------

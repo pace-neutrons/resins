@@ -112,7 +112,7 @@ def test_ideal_model(name: str, feature: Feature):
 
 
 def test_bad_width_boxcar():
-    """Test boxcar kernel where width doesn't divide evenly into bins
+    """Test boxcar kernel where width doesn't divide evenly into bins.
 
     Result should be identical to nearby kernel, as
     - same set of points are in range so effective width is the same
@@ -123,7 +123,7 @@ def test_bad_width_boxcar():
 
 
 def test_bad_width_triangle():
-    """Test triangle kernel where width doesn't divide evenly into bins
+    """Test triangle kernel where width doesn't divide evenly into bins.
 
     Same points should be "active" as nearby kernel as shape reaches same
     points. However values are different as they are drawn from narrower PDF.
@@ -139,7 +139,7 @@ def test_bad_width_triangle():
 
 
 def test_bad_width_trapezoid():
-    """Test trapezoid kernel where widths don't divide evenly into bins
+    """Test trapezoid kernel where widths don't divide evenly into bins.
 
     Same points should be "active" as base test, as shape reaches same
     points. However values are different as they are drawn from narrower PDF.

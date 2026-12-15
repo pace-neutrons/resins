@@ -85,7 +85,7 @@ class PolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
         self, points: Float[np.ndarray, "energy_transfer dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
-        Computes the broadening width at each value of energy transfer (`points`).
+        Compute the broadening width at each value of energy transfer (`points`).
 
         The model approximates the broadening using the Gaussian distribution, so the returned
         widths are in the form of the standard deviation (sigma).
@@ -188,7 +188,7 @@ class FlooredPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, Inst
         self, points: Float[np.ndarray, "energy_transfer dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
-        Computes the broadening width at each value of energy transfer (`points`).
+        Compute the broadening width at each value of energy transfer (`points`).
 
         The model approximates the broadening using the Gaussian distribution, so the returned
         widths are in the form of the standard deviation (sigma).
@@ -263,8 +263,7 @@ class DiscontinuousPolynomialModelData(ModelData):
 
 class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel):
     """
-    Model using a 1D polynomial to model an :term:`instrument`, but with values above and below
-    certain energy transfer set to constant values.
+    Model using a 1D polynomial with constant cutoffs at low and high energy transfer.
 
     Models the :term:`resolution` as a function of energy transfer (frequencies) only, with the
     output :term:`model` being a Gaussian. This is done by fitting a single power-series polynomial
@@ -324,7 +323,7 @@ class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin
         self, points: Float[np.ndarray, "energy_transfer dimension=1"]
     ) -> dict[str, Float[np.ndarray, " sigma"]]:
         """
-        Computes the broadening width at each value of energy transfer given by `points`.
+        Compute the broadening width at each value of energy transfer given by `points`.
 
         The model approximates the broadening using the Gaussian distribution, so the returned
         widths are in the form of the standard deviation (sigma).
