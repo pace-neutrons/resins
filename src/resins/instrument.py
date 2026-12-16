@@ -7,13 +7,12 @@ Contains the `Instrument` class used for managing all data and computing
 
 from __future__ import annotations
 
-import contextlib
 import dataclasses
-import importlib
+import importlib.resources
 import pathlib
 from collections import ChainMap
 from inspect import Parameter, Signature, signature
-from typing import TYPE_CHECKING, Annotated, Literal, TypeAlias
+from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict
 
 import numpy as np
 import yaml
@@ -21,14 +20,20 @@ import yaml
 from .models import MODELS
 
 if TYPE_CHECKING:
+    import os
     from collections.abc import Collection, Iterator
 
     from .models.model_base import InstrumentModel, ModelData
 
-ModelOptionValue: TypeAlias = str | dict[str, float | int | str | list[float] | dict]
-ModelOptionsDict: TypeAlias = dict[
-    str, ModelOptionValue | dict[str, dict[str, float | int | str | list[float]]]
-]
+
+class ModelEntry(TypedDict):
+    """Typed representation of a model entry in an instrument YAML file."""
+
+    form: str
+    citation: list[str]
+    parameters: dict[str, Any]
+    configurations: dict[str, dict[str, Any]]
+
 
 INSTRUMENT_MAP: dict[str, tuple[str, str | None]] = {
     "ARCS": ("arcs.yaml", None),
@@ -230,7 +235,7 @@ class Instrument:
 
     name: str
     version: str
-    _models: dict[str, ModelOptionsDict]
+    _models: dict[str, str | ModelEntry]
     default_model: str
 
     def __str__(self):
@@ -249,7 +254,7 @@ class Instrument:
         return list(INSTRUMENT_MAP)
 
     @classmethod
-    def _available_versions(cls, path: str) -> tuple[list[str], str]:
+    def _available_versions(cls, path: str | os.PathLike[str]) -> tuple[list[str], str]:
         """
         List the names of all versions of the INS instrument contained in the file at `path`.
 
@@ -303,14 +308,14 @@ class Instrument:
         """
         path, implied_version = cls._get_file(instrument_name)
 
-        versions, default_version = list(cls._available_versions(path))
+        versions, default_version = cls._available_versions(path)
 
         if implied_version is None:
             return versions, default_version
         return versions, implied_version
 
     @classmethod
-    def from_file(cls, path: str, version: str | None = None) -> Instrument:
+    def from_file(cls, path: str | os.PathLike[str], version: str | None = None) -> Instrument:
         """
         Instantiate an `Instrument` from the data loaded from the file found at `path`.
 
@@ -509,7 +514,9 @@ class Instrument:
         return self._build_model_data(model, configuration_kwargs)
 
     @staticmethod
-    def _partition_kwargs(model: dict, kwargs: dict) -> tuple[dict, dict]:
+    def _partition_kwargs(
+        model: ModelEntry, kwargs: dict[str, Any]
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
         """
         Split keyword arguments into known configurations and other options.
 
@@ -555,7 +562,9 @@ class Instrument:
         if unknown:
             raise UnknownModelArgumentError(unknown, model_name, self)
 
-    def _build_model_data(self, model: dict, configuration_kwargs: dict) -> ModelData:
+    def _build_model_data(
+        self, model: ModelEntry, configuration_kwargs: dict[str, Any]
+    ) -> ModelData:
         """
         Build the `ModelData` for a model from already-selected configuration options.
 
@@ -594,7 +603,7 @@ class Instrument:
             **ChainMap(*configurations, model["parameters"]),
         )
 
-    def _resolve_model(self, model_name: str) -> tuple[dict, str]:
+    def _resolve_model(self, model_name: str) -> tuple[ModelEntry, str]:
         """
         Return the data for the `model_name` model, taking into account aliases.
 
@@ -625,6 +634,9 @@ class Instrument:
                 model = self._models[model]
             except KeyError:
                 raise InvalidModelError(model, self) from None
+
+        if isinstance(model, str):
+            raise InvalidModelError(model_name, self)
 
         return model, model_name
 
@@ -785,23 +797,23 @@ class Instrument:
                 configuration_name,
                 Parameter.KEYWORD_ONLY,
                 default=options["default_option"],
-                annotation=Literal[tuple(option_names)],
+                annotation=Literal.__getitem__(tuple(option_names)),
             )
 
         for key, value in model_signature.parameters.items():
             if key == "model_data":
                 continue
 
-            args = {}
-            with contextlib.suppress(KeyError):
-                args["default"] = model_data.defaults[key]
+            default = model_data.defaults.get(key, value.default)
+            annotation = (
+                Annotated[value.annotation, f"restriction={model_data.restrictions[key]}"]
+                if key in model_data.restrictions
+                else value.annotation
+            )
 
-            with contextlib.suppress(KeyError):
-                args["annotation"] = Annotated[
-                    value.annotation, f"restriction={model_data.restrictions[key]}"
-                ]
-
-            params[key] = value.replace(**args, kind=Parameter.KEYWORD_ONLY)
+            params[key] = value.replace(
+                default=default, annotation=annotation, kind=Parameter.KEYWORD_ONLY
+            )
 
         return Signature(parameters=list(params.values()), return_annotation=model_class)
 
@@ -1002,14 +1014,14 @@ class Instrument:
         configurations = self._resolve_model(model_name)[0]["configurations"]
 
         try:
-            configurations = configurations[configuration]
+            config_options = configurations[configuration]
         except KeyError:
             raise InvalidConfigurationError(configuration, model_name, self) from None
 
-        return self._get_options(configurations)
+        return self._get_options(config_options)
 
     @staticmethod
-    def _get_options(configuration: dict[str, str | dict]) -> list[str]:
+    def _get_options(configuration: dict[str, Any]) -> list[str]:
         """
         Retrieve all possible options from a configuration dictionary.
 
@@ -1057,11 +1069,11 @@ class Instrument:
         configurations = self._resolve_model(model_name)[0]["configurations"]
 
         try:
-            configurations = configurations[configuration]
+            config_options = configurations[configuration]
         except KeyError:
             raise InvalidConfigurationError(configuration, model_name, self) from None
 
-        return configurations["default_option"]
+        return config_options["default_option"]
 
 
 def _format_table(contents: list[list[str]], padding: int = 4) -> str:
@@ -1083,8 +1095,8 @@ def _format_table(contents: list[list[str]], padding: int = 4) -> str:
         A string containing the table.
     """
     padding += 1
-    contents = np.array(contents)
-    longest = np.max(np.vectorize(len)(contents), axis=0)
+    contents_arr = np.array(contents)
+    longest = np.max(np.vectorize(len)(contents_arr), axis=0)
 
     sep_line = f"|{'|'.join('-' * (i + padding) for i in longest)}|"
     header_sep_line = sep_line.replace("-", "=")
@@ -1093,7 +1105,7 @@ def _format_table(contents: list[list[str]], padding: int = 4) -> str:
     # e.g. "|{:<10}|{:<10}|{:<12}|{:<16}|" for str.format()
     data_line = "| " + "| ".join(f"{{:<{length + padding - 1}}}" for length in longest) + "|"
 
-    it = _split_on_model(contents)
+    it = _split_on_model(contents_arr)
     formatted = ("\n".join(data_line.format(*row) for row in blk) for blk in it)
 
     return f"""\

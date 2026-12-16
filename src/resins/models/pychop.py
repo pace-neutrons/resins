@@ -23,16 +23,18 @@ from abc import ABC, abstractmethod
 from copy import deepcopy
 from dataclasses import dataclass
 from math import erf
-from typing import TYPE_CHECKING, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Generic, NotRequired, TypedDict, TypeVar
 
 import numpy as np
 from numpy.polynomial.polynomial import Polynomial
 from scipy.interpolate import interp1d
 
 from .mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
-from .model_base import InstrumentModel, InvalidInputError, InvalidPointsError, ModelData
+from .model_base import InstrumentModel, InvalidPointsError, ModelData
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
     from jaxtyping import Float
 
 E2L = 81.8042103582802156
@@ -94,7 +96,7 @@ class PyChopModelData(ModelData):
     aperture_width: float
     theta: float
     frequency_matrix: list[list[float]]
-    choppers: dict[str, FermiChopper | DiskChopper]
+    choppers: Mapping[str, FermiChopper | DiskChopper]
     moderator: Moderator
     detector: Detector | None
     sample: Sample | None
@@ -211,6 +213,7 @@ class PyChopModelDataNonFermi(PyChopModelData):
     constant_frequencies: list[int]
     source_frequency: float
     n_frame: int
+    choppers: Mapping[str, DiskChopper]
 
 
 class FermiChopper(TypedDict):
@@ -346,7 +349,12 @@ class Moderator(TypedDict):
     measured_width: NotRequired[list[float]]
 
 
-class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, ABC):
+PyChopDataT = TypeVar("PyChopDataT", bound=PyChopModelData)
+
+
+class PyChopModel(
+    GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, ABC, Generic[PyChopDataT]
+):
     """
     Abstract base class for all PyChop models.
 
@@ -428,42 +436,9 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
             incident energy and chopper frequency.
         """
 
-    @staticmethod
-    def _validate_e_init(e_init: float | None, model_data: PyChopModelData) -> float:
-        """
-        Validate that the user-provided `e_init` is within the allowed range for this instrument.
-
-        Parameters
-        ----------
-        e_init
-            The user-provided incident energy. If None, the default value for this instrument is
-            used instead.
-        model_data
-            The data for a particular INS instrument.
-
-        Returns
-        -------
-        e_init
-            Valid incident energy.
-
-        Raises
-        ------
-        InvalidInputError
-            If the provided `e_init` is not within the range allowed for the instrument.
-        """
-        if e_init is None:
-            e_init = model_data.default_e_init
-        elif not model_data.allowed_e_init[0] <= e_init <= model_data.allowed_e_init[1]:
-            raise InvalidInputError(
-                f"The provided incident energy ({e_init}) is not allowed; only values within the "
-                f"range of {model_data.allowed_e_init} are possible."
-            )
-
-        return e_init
-
     @classmethod
     def _precompute_resolution(
-        cls, model_data: PyChopModelData, e_init: float, chopper_frequencies: list[int]
+        cls, model_data: PyChopDataT, e_init: float, chopper_frequencies: Sequence[float]
     ) -> tuple[Float[np.ndarray, " frequency"], Float[np.ndarray, " resolution"]]:
         """
         Calculate the resolution on a coarse grid.
@@ -503,9 +478,9 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
     @classmethod
     def _precompute_van_var(
         cls,
-        model_data: PyChopModelData,
+        model_data: PyChopDataT,
         e_init: float,
-        chopper_frequencies: list[int],
+        chopper_frequencies: Sequence[float],
         fake_frequencies: Float[np.ndarray, " frequency"],
     ) -> Float[np.ndarray, " resolution"]:
         """
@@ -690,6 +665,8 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
 
         Raises
         ------
+        ValueError
+            If `scaling_function` is provided without `scaling_parameters`.
         NotImplementedError
             If the moderator type is not one of the defined values.
         """
@@ -706,6 +683,10 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
             delta_0, delta_G = mod_pars[0] * 1e-3, mod_pars[1] * 1e-3
 
             if scaling_function is not None:
+                if scaling_parameters is None:
+                    raise ValueError(
+                        "`scaling_parameters` must be provided when `scaling_function` is set."
+                    )
                 func = MODERATOR_MODIFICATION_FUNCTIONS[scaling_function]
                 delta_0 *= func(e_init, scaling_parameters)
 
@@ -748,15 +729,16 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         return (3.0 / a**2 + (r * (2.0 - r)) / b**2) * 1e-12 * SIGMA2FWHMSQ
 
     @classmethod
+    @classmethod
     @abstractmethod
     def _get_chopper_width_squared(
-        cls, model_data: PyChopModelData, e_init: float, chopper_frequency: list[int]
+        cls, model_data: PyChopDataT, e_init: float, chopper_frequency: Sequence[float]
     ) -> tuple[float, float | None]:
         raise NotImplementedError
 
     @staticmethod
     def _get_distances(
-        choppers: dict[str, FermiChopper | DiskChopper],
+        choppers: Mapping[str, FermiChopper | DiskChopper],
     ) -> tuple[float, float, float]:
         """
         Determine various distances in the instrument.
@@ -778,14 +760,13 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         d_moderator_first_chopper
             Distance between the moderator and the first chopper.
         """
-        choppers: list[FermiChopper | DiskChopper] = list(choppers.values())
-        mod_chop = choppers[-1]["distance"]
-        try:
-            ap_chop = choppers[-1]["aperture_distance"]
-        except KeyError:
-            ap_chop = mod_chop
+        chopper_list = list(choppers.values())
+        last_chopper = chopper_list[-1]
+        mod_chop = last_chopper["distance"]
+        raw_ap_chop = last_chopper.get("aperture_distance")
+        ap_chop = raw_ap_chop if isinstance(raw_ap_chop, (int, float)) else mod_chop
 
-        return mod_chop, ap_chop, choppers[0]["distance"]
+        return mod_chop, ap_chop, chopper_list[0]["distance"]
 
     @classmethod
     def _get_detector_width_squared(
@@ -963,7 +944,7 @@ class PyChopModel(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentModel, 
         return sample_data["width"] ** 2 * scaling_factor * SIGMA2FWHMSQ
 
 
-class PyChopModelFermi(PyChopModel):
+class PyChopModelFermi(PyChopModel[PyChopModelDataFermi]):
     """
     PyChop :term:`model` of 2D direct-geometry INS instruments with a :term:`Fermi chopper`.
 
@@ -1024,10 +1005,11 @@ class PyChopModelFermi(PyChopModel):
         settings = self._validate_settings(
             model_data, {"e_init": e_init, "chopper_frequency": chopper_frequency}
         )
-        e_init, chopper_frequency = settings["e_init"], settings["chopper_frequency"]
+        validated_e_init = settings["e_init"]
+        validated_freq = settings["chopper_frequency"]
 
         fake_frequencies, resolution = self._precompute_resolution(
-            model_data, e_init, [chopper_frequency]
+            model_data, validated_e_init, [validated_freq]
         )
         self._polynomial = Polynomial.fit(fake_frequencies, resolution, fitting_order)
 
@@ -1045,7 +1027,7 @@ class PyChopModelFermi(PyChopModel):
 
     @classmethod
     def _get_chopper_width_squared(
-        cls, model_data: PyChopModelDataFermi, e_init: float, chopper_frequency: list[int]
+        cls, model_data: PyChopModelDataFermi, e_init: float, chopper_frequency: Sequence[float]
     ) -> tuple[float, None]:
         """
         Calculate the Fermi chopper contribution to the resolution squared, in FWHM.
@@ -1093,7 +1075,7 @@ class PyChopModelFermi(PyChopModel):
         return sigma * SIGMA2FWHMSQ, None
 
 
-class PyChopModelNonFermi(PyChopModel, ABC):
+class PyChopModelNonFermi(PyChopModel[PyChopModelDataNonFermi], ABC):
     """
     Abstract base class for PyChop models for instruments that do not have a Fermi chopper.
 
@@ -1115,7 +1097,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
 
     @staticmethod
     def get_long_frequency(
-        frequencies: list[int], model_data: PyChopModelDataNonFermi
+        frequencies: Sequence[float], model_data: PyChopModelDataNonFermi
     ) -> Float[np.ndarray, " chopper_frequencies"]:
         """
         Calculate the frequency of each chopper making up this instrument.
@@ -1145,7 +1127,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
 
     @classmethod
     def _get_chop_times(
-        cls, model_data: PyChopModelDataNonFermi, e_init: float, chopper_frequency: list[int]
+        cls, model_data: PyChopModelDataNonFermi, e_init: float, chopper_frequency: Sequence[float]
     ) -> list[list[Float[np.ndarray, " times"]]]:
         """
         Calculate the chop times of the first and last choppers.
@@ -1180,7 +1162,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
         # if there's only one disk we prepend a dummy disk with full opening at zero distance
         # so that the distance calculations (which needs the difference between disk pos) works
         if len(choppers) == 1:
-            choppers = [
+            chopper_list: list[DiskChopper] = [
                 {
                     "distance": 0,
                     "nslot": 1,
@@ -1189,18 +1171,22 @@ class PyChopModelNonFermi(PyChopModel, ABC):
                     "guide_width": 10,
                     "radius": 500,
                     "num_disk": 1,
+                    "is_phase_independent": False,
+                    "default_phase": 0,
                 },
                 *list(choppers.values()),
             ]
             frequencies = np.array([model_data.source_frequency, frequencies[0]])
         else:
-            choppers = list(choppers.values())
+            chopper_list = list(choppers.values())
 
         chop_times = []
 
         # first we optimise on the main Ei
-        for frequency, chopper in ((frequencies[0], choppers[0]), (frequencies[-1], choppers[-1])):
-            chopper: DiskChopper
+        for frequency, chopper in (
+            (frequencies[0], chopper_list[0]),
+            (frequencies[-1], chopper_list[-1]),
+        ):
             this_phase, phase_independence = (
                 chopper["default_phase"],
                 chopper["is_phase_independent"],
@@ -1266,7 +1252,7 @@ class PyChopModelNonFermi(PyChopModel, ABC):
 
     @classmethod
     def _get_chopper_width_squared(
-        cls, model_data: PyChopModelDataNonFermi, e_init: float, chopper_frequency: list[int]
+        cls, model_data: PyChopModelDataNonFermi, e_init: float, chopper_frequency: Sequence[float]
     ) -> tuple[float, float]:
         """
         Calculate the chopper contribution to the resolution squared, in FWHM.
@@ -1502,19 +1488,19 @@ def soft_hat(x: float, p: list[float]):
     y
         The scaling factor
     """
-    x = np.array(x)
+    x_arr = np.array(x)
     sig2fwhh = np.sqrt(8 * np.log(2))
     height, grad, x1, x2 = tuple(p[:4])
     sig1, sig2 = abs(p[4] / sig2fwhh), abs(p[5] / sig2fwhh)
     # linearly interpolate sig for x1<x<x2
-    sig = ((x2 - x) * sig1 - (x1 - x) * sig2) / (x2 - x1)
+    sig = ((x2 - x_arr) * sig1 - (x1 - x_arr) * sig2) / (x2 - x1)
     if np.shape(sig):
-        sig[x < x1] = sig1
-        sig[x > x2] = sig2
+        sig[x_arr < x1] = sig1
+        sig[x_arr > x2] = sig2
     # calculate blurred hat function with gradient
-    e1 = (x1 - x) / (np.sqrt(2) * sig)
-    e2 = (x2 - x) / (np.sqrt(2) * sig)
-    y = (erf(e2) - erf(e1)) * ((height + grad * (x - (x2 + x1) / 2)) / 2)
+    e1 = (x1 - x_arr) / (np.sqrt(2) * sig)
+    e2 = (x2 - x_arr) / (np.sqrt(2) * sig)
+    y = (erf(e2) - erf(e1)) * ((height + grad * (x_arr - (x2 + x1) / 2)) / 2)
     return y + 1
 
 

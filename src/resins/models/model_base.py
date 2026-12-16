@@ -92,7 +92,7 @@ class ModelData(ABC):
     form: str
     citation: list[str]
     defaults: dict[str, int | float]
-    restrictions: dict[str, list[int | float], set[int | float]]
+    restrictions: dict[str, list[int | float] | set[int | float]]
 
 
 class InstrumentModel(ABC):
@@ -198,7 +198,7 @@ class InstrumentModel(ABC):
     def get_kernel(
         self,
         points: Float[np.ndarray, "sample dimension"],
-        *meshes: list[Float[np.ndarray, " mesh"]],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, " ..."]:
         """
         Compute the kernel centered on zero on `meshes` at each point in [w, Q] space.
@@ -402,11 +402,19 @@ class InstrumentModel(ABC):
                         )
                 else:
                     start, stop, step = restriction
-                    if setting not in range(start, stop, step):
+                    if not (
+                        isinstance(start, int) and isinstance(stop, int) and isinstance(step, int)
+                    ):
+                        raise InvalidInputError(
+                            f'The restriction for the "{name}" setting ({restriction}) '
+                            "must contain only integer values for a [start, stop, step] range."
+                        )
+                    allowed_values = range(start, stop, step)
+                    if setting not in allowed_values:
                         raise InvalidInputError(
                             f'The provided value for the "{name}" setting '
                             f"({setting}) must be one of the following values: "
-                            f"{list(range(*restriction))}"
+                            f"{list(allowed_values)}"
                         )
             elif setting not in restriction:
                 raise InvalidInputError(

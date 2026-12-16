@@ -153,7 +153,7 @@ class GenericBoxcar1DModel(StaticSnappedPeaksMixin, SimpleBroaden1DMixin, Instru
             The characteristics of the broadening function, i.e. the Boxcar width in meV and
             derived standard deviation (sigma).
         """
-        characteristics = {"width": np.full(self.width, len(points))}
+        characteristics = {"width": np.full(len(points), self.width)}
         characteristics["sigma"] = characteristics["width"] * np.sqrt(1 / 12)
         return characteristics
 

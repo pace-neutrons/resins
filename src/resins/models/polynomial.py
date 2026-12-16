@@ -9,7 +9,7 @@ obtaining the :term:`resolution function` of an :term:`instrument`, please use t
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
 import numpy as np
 from numpy.polynomial.polynomial import Polynomial
@@ -75,7 +75,7 @@ class PolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, InstrumentM
 
     input = ("energy_transfer",)
 
-    data_class: ClassVar[type[PolynomialModelData]] = PolynomialModelData
+    data_class = PolynomialModelData
 
     def __init__(self, model_data: PolynomialModelData):
         super().__init__(model_data)
@@ -177,7 +177,7 @@ class FlooredPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin, Inst
 
     input = ("energy_transfer",)
 
-    data_class: ClassVar[type[FlooredPolynomialModelData]] = FlooredPolynomialModelData
+    data_class = FlooredPolynomialModelData
 
     def __init__(self, model_data: FlooredPolynomialModelData):
         super().__init__(model_data)
@@ -306,7 +306,7 @@ class DiscontinuousPolynomialModel1D(GaussianKernel1DMixin, SimpleBroaden1DMixin
 
     input = ("energy_transfer",)
 
-    data_class: ClassVar[type[DiscontinuousPolynomialModelData]] = DiscontinuousPolynomialModelData
+    data_class = DiscontinuousPolynomialModelData
 
     def __init__(self, model_data: DiscontinuousPolynomialModelData):
         super().__init__(model_data)

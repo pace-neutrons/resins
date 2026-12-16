@@ -111,6 +111,16 @@ def test_ideal_model(name: str, feature: Feature):
     assert_allclose(result, np.load(DATA_PATH / f"_get_{name}_{feature}.npy"))
 
 
+def test_boxcar_get_characteristics():
+    instrument = Instrument.from_default("IDEAL")
+    model = instrument.get_resolution_function("boxcar", width=3.0)
+    points = np.array([[1.0], [2.0]])
+    characteristics = model.get_characteristics(points)
+
+    assert_allclose(characteristics["width"], np.array([3.0, 3.0]))
+    assert_allclose(characteristics["sigma"], np.array([3.0, 3.0]) * np.sqrt(1 / 12))
+
+
 def test_bad_width_boxcar():
     """Test boxcar kernel where width doesn't divide evenly into bins.
 
