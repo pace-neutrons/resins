@@ -1157,30 +1157,28 @@ class PyChopModelNonFermi(PyChopModel[PyChopModelDataNonFermi], ABC):
         # if there's only one disk we prepend a dummy disk with full opening at zero distance
         # so that the distance calculations (which needs the difference between disk pos) works
         if len(choppers) == 1:
-            chopper_list: list[DiskChopper] = [
-                {
-                    "distance": 0,
-                    "nslot": 1,
-                    "slot_ang_pos": None,
-                    "slot_width": 3141,
-                    "guide_width": 10,
-                    "radius": 500,
-                    "num_disk": 1,
-                    "is_phase_independent": False,
-                    "default_phase": 0,
-                },
-                *list(choppers.values()),
-            ]
+            first_chopper: DiskChopper = {
+                "distance": 0,
+                "nslot": 1,
+                "slot_ang_pos": None,
+                "slot_width": 3141,
+                "guide_width": 10,
+                "radius": 500,
+                "num_disk": 1,
+                "is_phase_independent": False,
+                "default_phase": 0,
+            }
+            (last_chopper,) = choppers.values()
             frequencies = np.array([model_data.source_frequency, frequencies[0]])
         else:
-            chopper_list = list(choppers.values())
+            first_chopper, *_, last_chopper = choppers.values()
 
         chop_times = []
 
         # first we optimise on the main Ei
         for frequency, chopper in (
-            (frequencies[0], chopper_list[0]),
-            (frequencies[-1], chopper_list[-1]),
+            (frequencies[0], first_chopper),
+            (frequencies[-1], last_chopper),
         ):
             this_phase, phase_independence = (
                 chopper["default_phase"],
