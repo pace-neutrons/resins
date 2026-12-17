@@ -15,7 +15,10 @@ import numpy as np
 from scipy.stats import norm
 
 if TYPE_CHECKING:
+    from typing import Self
+
     from jaxtyping import Float
+    from ty_extensions import Intersection
 
     class _HasCharacteristics(Protocol):
         def get_characteristics(
@@ -74,7 +77,7 @@ class GaussianKernel1DMixin:
     """
 
     def get_kernel(
-        self: _HasCharacteristics,
+        self: Intersection[Self, _HasCharacteristics],
         points: Float[np.ndarray, "sample dimension=1"],
         *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
@@ -97,11 +100,10 @@ class GaussianKernel1DMixin:
             values and M is the length of the mesh array.
         """
         mesh = unpack_1d_mesh(meshes)
-        # Call via the class; `self` is annotated as a Protocol with no `_get_kernel` method.
-        return GaussianKernel1DMixin._get_kernel(self, points, mesh, 0.0)
+        return self._get_kernel(points, mesh, 0.0)
 
     def get_peak(
-        self: _HasCharacteristics,
+        self: Intersection[Self, _HasCharacteristics],
         points: Float[np.ndarray, "sample dimension=1"],
         *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
@@ -122,11 +124,10 @@ class GaussianKernel1DMixin:
         peaks
             The Gaussian peak at each w/Q point in `points` as given by this model, computed on the
             mesh and centered on the corresponding w/Q. This is a 2D N x M array where
-            N is the number of w/Q values and M is the length of the mesh array.
+            N is the length of the `points` array and M is the length of the mesh array.
         """
         mesh = unpack_1d_mesh(meshes)
-        # Call via the class; `self` is annotated as a Protocol with no `_get_kernel` method.
-        return GaussianKernel1DMixin._get_kernel(self, points, mesh, points)
+        return self._get_kernel(points, mesh, points)
 
     def _get_kernel(
         self: _HasCharacteristics,
