@@ -3,6 +3,8 @@
 ### Requirements
 
 - Removed the `typing_extensions` dependency. (Python 3.11 is sufficient.)
+- Added static typing requirements to `lint` group: `ty ~= 1.4`, `jaxtyping ~= 0.3.11`,
+  `scipy-stubs ~= 1.17`, and `types-PyYAML ~= 6.0`.
 
 ### Added
 
@@ -13,6 +15,8 @@
 
 ### Changed
 
+- **Breaking:** changed 1D models' `get_kernel()`, `get_peak()`, and `broaden()` to take `*meshes`
+  instead of `mesh` (only breaks `mesh=` keyword calls; still expects a single mesh array).
 - **Breaking:** renamed the instrument YAML model key `function` to `form`, and the corresponding
   `ModelData.function` attribute to `ModelData.form`, because the value names a model's mathematical
   form rather than a Python function or a resolution function.
@@ -69,6 +73,7 @@
   - Set pytest `testpaths` to `tests/`, so `pytest` skips the developer scripts in `dev/`.
 - Type checking
   - Corrected static type annotations across `src/resins/`.
+  - Added static type checking requirements to GitHub Actions `lint` workflow.
 - Dependencies
   - Moved the documentation requirements from `docs/requirements.txt` to a `doc` dependency group
     in `pyproject.toml`. (Possible now that `sphinx_parsed_codeblock` is on PyPI.)

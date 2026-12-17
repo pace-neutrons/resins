@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import numpy as np
 from scipy.stats import cauchy, trapezoid, triang, uniform
 
-from .mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin
+from .mixins import GaussianKernel1DMixin, SimpleBroaden1DMixin, unpack_1d_mesh
 from .model_base import InstrumentModel, ModelData
 
 if TYPE_CHECKING:
     from jaxtyping import Float
+
+    class _HasGetKernel(Protocol):
+        def get_kernel(
+            self,
+            points: Float[np.ndarray, "sample dimension=1"],
+            *meshes: Float[np.ndarray, " mesh"],
+        ) -> Float[np.ndarray, "sample mesh"]: ...
 
 
 class StaticSnappedPeaksMixin:
@@ -26,12 +33,12 @@ class StaticSnappedPeaksMixin:
     """
 
     def get_peak(
-        self,
+        self: _HasGetKernel,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Apply the kernel at the nearest `mesh` point for at each value of `points` energy transfer.
+        Apply the kernel at the nearest mesh point for each value of `points` energy transfer.
 
         The kernel is obtained by calling get_kernel() for the first item of ``points``: this is
         intended for use with energy-independent ("static") broadening functions.
@@ -44,26 +51,27 @@ class StaticSnappedPeaksMixin:
         points
             The energy transfer in meV for which to compute the kernel. This *must* be an Nx1 2D
             array where N is the number of energy transfers.
-        mesh
-            The mesh on which to evaluate the kernel. This is a 1D array which *must* span the
+        *meshes
+            A single 1D mesh array on which to evaluate the kernel. *Must* span the
             `points` transfer space of interest.
 
         Returns
         -------
         peaks
-            Broadening kernel aligned to nearest ``mesh`` point for each input point. This is a 2D N
+            Broadening kernel aligned to nearest mesh point for each input point. This is a 2D N
             x M array where N is the length of ``points`` (i.e. number of ω values) and M is the
-            length of the ``mesh`` array.
+            length of the mesh array.
 
         Raises
         ------
         AssertionError
-            If `points` or `mesh` has an unexpected shape or produces an invalid kernel mesh.
+            If `points` has an unexpected shape or produces an invalid kernel mesh.
+        ValueError
+            If `*meshes` does not contain a single 1D array.
         """
         if points.shape != (points.size, 1):
             raise AssertionError(f"`points` must be an Nx1 array, got shape {points.shape}")
-        if mesh.ndim != 1:
-            raise AssertionError(f"`mesh` must be a 1D array, got {mesh.ndim} dimensions")
+        mesh = unpack_1d_mesh(meshes)
 
         bin_width = mesh[1] - mesh[0]
         mesh_length = len(mesh)
@@ -160,10 +168,10 @@ class GenericBoxcar1DModel(StaticSnappedPeaksMixin, SimpleBroaden1DMixin, Instru
     def get_kernel(
         self,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Compute the Boxcar (square) kernel centered on zero on `mesh` at each `points` value.
+        Compute the Boxcar (square) kernel centered on zero on a 1D mesh at each `points` value.
 
         Note that these kernels will always consist of an odd-integer number of full-height samples,
         approximately ``width`` wide, moving directly to zero at the surrounding samples. The area
@@ -175,16 +183,17 @@ class GenericBoxcar1DModel(StaticSnappedPeaksMixin, SimpleBroaden1DMixin, Instru
         points
             The energy transfer or momentum scalar for which to compute the kernel. This *must* be
             a Nx1 2D array where N is the number of w/Q values.
-        mesh
-            The mesh on which to evaluate the kernel. A 1D array.
+        *meshes
+            A single 1D mesh array on which to evaluate the kernel.
 
         Returns
         -------
         kernel
             The Boxcar kernel at each value of `points` as given by this model, computed on the
-            `mesh` and centered on zero. This is a 2D N x M array where N is the number of w/Q
-            values and M is the length of the `mesh` array.
+            mesh and centered on zero. This is a 2D N x M array where N is the number of w/Q
+            values and M is the length of the mesh array.
         """
+        mesh = unpack_1d_mesh(meshes)
         kernel = uniform(loc=(-self.width / 2), scale=self.width).pdf(mesh)
         kernel /= np.trapezoid(kernel, mesh)
 
@@ -260,10 +269,10 @@ class GenericTriangle1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, Inst
     def get_kernel(
         self,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Compute the Triangle kernel centered on zero on `mesh` at each `points` value.
+        Compute the Triangle kernel centered on zero on a 1D mesh at each `points` value.
 
         Note that shape and area are only exactly correct when FHWM equals an integer number of
         bins.
@@ -273,16 +282,17 @@ class GenericTriangle1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, Inst
         points
             The energy transfer or momentum scalar for which to compute the kernel. This *must* be
             a Nx1 2D array where N is the number of w/Q values.
-        mesh
-            The mesh on which to evaluate the kernel. A 1D array.
+        *meshes
+            A single 1D mesh array on which to evaluate the kernel.
 
         Returns
         -------
         kernel
             The Triangle kernel at each value of `points` as given by this model, computed on the
-            `mesh` and centered on zero. This is a 2D N x M array where N is the number of w/Q
-            values and M is the length of the `mesh` array.
+            mesh and centered on zero. This is a 2D N x M array where N is the number of w/Q
+            values and M is the length of the mesh array.
         """
+        mesh = unpack_1d_mesh(meshes)
         kernel = np.zeros((len(points), len(mesh)))
         kernel[:, :] = triang.pdf(mesh, 0.5, loc=-self.fwhm, scale=self.fwhm * 2)
 
@@ -378,10 +388,10 @@ class GenericTrapezoid1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, Ins
     def get_kernel(
         self,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Compute the Trapezoid kernel centered on zero on `mesh` at each `points` value.
+        Compute the Trapezoid kernel centered on zero on a 1D mesh at each `points` value.
 
         Note that shape and area are only exactly correct when base lengths correspond to an even
         number of bin widths.
@@ -391,16 +401,17 @@ class GenericTrapezoid1DModel(SimpleBroaden1DMixin, StaticSnappedPeaksMixin, Ins
         points
             The energy transfer or momentum scalar for which to compute the kernel. This *must* be
             a Nx1 2D array where N is the number of w/Q values.
-        mesh
-            The mesh on which to evaluate the kernel. A 1D array.
+        *meshes
+            A single 1D mesh array on which to evaluate the kernel.
 
         Returns
         -------
         kernel
             The Trapezoid kernel at each value of `points` as given by this model, computed on the
-            `mesh` and centered on zero. This is a 2D N x M array where N is the number of w/Q
-            values and M is the length of the `mesh` array.
+            mesh and centered on zero. This is a 2D N x M array where N is the number of w/Q
+            values and M is the length of the mesh array.
         """
+        mesh = unpack_1d_mesh(meshes)
         slope_length = 0.5 * (self.long_base - self.short_base) / self.long_base
 
         kernel = np.zeros((len(points), len(mesh)))
@@ -544,52 +555,54 @@ class GenericLorentzian1DModel(SimpleBroaden1DMixin, InstrumentModel):
     def get_kernel(
         self,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Compute the Lorentzian kernel centered on zero on `mesh` at each `points` value.
+        Compute the Lorentzian kernel centered on zero on a 1D mesh at each `points` value.
 
         Parameters
         ----------
         points
             The energy transfer or momentum scalar for which to compute the kernel. This *must* be
             a Nx1 2D array where N is the number of w/Q values.
-        mesh
-            The mesh on which to evaluate the kernel. A 1D array.
+        *meshes
+            A single 1D mesh array on which to evaluate the kernel.
 
         Returns
         -------
         kernel
             The Lorentzian kernel at each value of `points` as given by this model, computed on the
-            `mesh` and centered on zero. This is a 2D N x M array where N is the number of w/Q
-            values and M is the length of the `mesh` array.
+            mesh and centered on zero. This is a 2D N x M array where N is the number of w/Q
+            values and M is the length of the mesh array.
         """
+        mesh = unpack_1d_mesh(meshes)
         return self._get_kernel(points, mesh, 0.0)
 
     def get_peak(
         self,
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Compute the Lorentzian kernel on `mesh` at each `points` energy transfer.
+        Compute the Lorentzian kernel on a 1D mesh at each `points` energy transfer.
 
         Parameters
         ----------
         points
             The energy transfer in meV for which to compute the kernel. This *must* be a Nx1 2D
             array where N is the number of energy transfers.
-        mesh
-            The mesh on which to evaluate the kernel. This is a 1D array which *must* span the
+        *meshes
+            A single 1D mesh array on which to evaluate the kernel. *Must* span the
             `points` transfer space of interest.
 
         Returns
         -------
         kernel
             The Lorentzian kernel at each value of `points` as given by this model, computed on the
-            `mesh` and centered on the corresponding energy transfer. This is a 2D N x M array where
-            N is the number of w/Q values and M is the length of the `mesh` array.
+            mesh and centered on the corresponding energy transfer. This is a 2D N x M array where
+            N is the number of w/Q values and M is the length of the mesh array.
         """
+        mesh = unpack_1d_mesh(meshes)
         return self._get_kernel(points, mesh, points)
 
     def _get_kernel(
