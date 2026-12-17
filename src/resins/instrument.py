@@ -12,7 +12,7 @@ import importlib.resources
 import pathlib
 from collections import ChainMap
 from inspect import Parameter, Signature, signature
-from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, Literal, TypedDict, TypeVar
 
 import numpy as np
 import yaml
@@ -21,9 +21,11 @@ from .models import MODELS
 
 if TYPE_CHECKING:
     import os
-    from collections.abc import Collection, Iterator
+    from collections.abc import Collection, Iterator, Mapping
 
     from .models.model_base import InstrumentModel, ModelData
+
+_T = TypeVar("_T")
 
 
 class ModelEntry(TypedDict):
@@ -515,8 +517,8 @@ class Instrument:
 
     @staticmethod
     def _partition_kwargs(
-        model: ModelEntry, kwargs: dict[str, Any]
-    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        model: ModelEntry, kwargs: Mapping[str, _T]
+    ) -> tuple[dict[str, _T], dict[str, _T]]:
         """
         Split keyword arguments into known configurations and other options.
 
@@ -635,8 +637,7 @@ class Instrument:
             except KeyError:
                 raise InvalidModelError(model, self) from None
 
-        if isinstance(model, str):
-            raise InvalidModelError(model_name, self)
+        assert isinstance(model, dict)  # ruff: ignore[assert] -- for static analysis
 
         return model, model_name
 
@@ -1095,8 +1096,8 @@ def _format_table(contents: list[list[str]], padding: int = 4) -> str:
         A string containing the table.
     """
     padding += 1
-    contents_arr = np.array(contents)
-    longest = np.max(np.vectorize(len)(contents_arr), axis=0)
+    contents_array = np.array(contents)
+    longest = np.max(np.vectorize(len)(contents_array), axis=0)
 
     sep_line = f"|{'|'.join('-' * (i + padding) for i in longest)}|"
     header_sep_line = sep_line.replace("-", "=")
@@ -1105,7 +1106,7 @@ def _format_table(contents: list[list[str]], padding: int = 4) -> str:
     # e.g. "|{:<10}|{:<10}|{:<12}|{:<16}|" for str.format()
     data_line = "| " + "| ".join(f"{{:<{length + padding - 1}}}" for length in longest) + "|"
 
-    it = _split_on_model(contents_arr)
+    it = _split_on_model(contents_array)
     formatted = ("\n".join(data_line.format(*row) for row in blk) for blk in it)
 
     return f"""\
