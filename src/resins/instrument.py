@@ -23,6 +23,8 @@ if TYPE_CHECKING:
     import os
     from collections.abc import Collection, Iterator, Mapping
 
+    from numpy.typing import NDArray
+
     from .models.model_base import InstrumentModel, ModelData
 
 _T = TypeVar("_T")
@@ -1077,7 +1079,7 @@ class Instrument:
         return config_options["default_option"]
 
 
-def _format_table(contents: list[list[str]], padding: int = 4) -> str:
+def _format_table(contents: list[list[str]] | NDArray[np.str_], padding: int = 4) -> str:
     """
     Format `contents` into a table.
 
@@ -1096,8 +1098,7 @@ def _format_table(contents: list[list[str]], padding: int = 4) -> str:
         A string containing the table.
     """
     padding += 1
-    contents_array = np.array(contents)
-    longest = np.max(np.vectorize(len)(contents_array), axis=0)
+    longest = np.max(np.vectorize(len)(contents), axis=0)
 
     sep_line = f"|{'|'.join('-' * (i + padding) for i in longest)}|"
     header_sep_line = sep_line.replace("-", "=")
@@ -1106,7 +1107,7 @@ def _format_table(contents: list[list[str]], padding: int = 4) -> str:
     # e.g. "|{:<10}|{:<10}|{:<12}|{:<16}|" for str.format()
     data_line = "| " + "| ".join(f"{{:<{length + padding - 1}}}" for length in longest) + "|"
 
-    it = _split_on_model(contents_array)
+    it = _split_on_model(contents)
     formatted = ("\n".join(data_line.format(*row) for row in blk) for blk in it)
 
     return f"""\

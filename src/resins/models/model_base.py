@@ -402,20 +402,21 @@ class InstrumentModel(ABC):
                         )
                 else:
                     start, stop, step = restriction
-                    if not (
-                        isinstance(start, int) and isinstance(stop, int) and isinstance(step, int)
-                    ):
-                        raise InvalidInputError(
-                            f'The restriction for the "{name}" setting ({restriction}) '
-                            "must contain only integer values for a [start, stop, step] range."
-                        )
-                    allowed_values = range(start, stop, step)
+                    match restriction:
+                        case (int(start), int(stop), int(step)):
+                            allowed_values = range(start, stop, step)
+                        case _:
+                            raise InvalidInputError(
+                                f'The restriction for the "{name}" setting ({restriction}) '
+                                "must contain only integer values for a [start, stop, step] range."
+                            )
                     if setting not in allowed_values:
                         raise InvalidInputError(
                             f'The provided value for the "{name}" setting '
                             f"({setting}) must be one of the following values: "
                             f"{list(allowed_values)}"
                         )
+
             elif setting not in restriction:
                 raise InvalidInputError(
                     f'The provided value for the "{name}" setting ({setting}) '
