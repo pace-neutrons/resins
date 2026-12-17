@@ -1003,11 +1003,8 @@ class PyChopModelFermi(PyChopModel[PyChopModelDataFermi]):
         settings = self._validate_settings(
             model_data, {"e_init": e_init, "chopper_frequency": chopper_frequency}
         )
-        validated_e_init = settings["e_init"]
-        validated_freq = settings["chopper_frequency"]
-
         fake_frequencies, resolution = self._precompute_resolution(
-            model_data, validated_e_init, [validated_freq]
+            model_data, settings["e_init"], [settings["chopper_frequency"]]
         )
         self._polynomial = Polynomial.fit(fake_frequencies, resolution, fitting_order)
 
