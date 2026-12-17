@@ -9,6 +9,7 @@
 - Added Lagrange model `AbINS_v2` (via the new `floored_polynomial` model form), matching Abins
   in Mantid 6.15+: Cu(220) uses a 0.8 meV (2σ) floor instead of a step at 25 meV, and is now valid
   below 1.6 meV.
+- Added support for `os.PathLike[str]` paths (such as `pathlib.Path`) in `Instrument.from_file()`.
 
 ### Changed
 
@@ -32,6 +33,14 @@
 - **Breaking:** removed the `INSTRUMENT_DATA_PATH` variable from `resins.instrument`. Instrument
   data files are now located with `importlib.resources`.
   ([#65](https://github.com/pace-neutrons/resins/pull/65))
+
+### Fixed
+
+- Fixed `GenericBoxcar1DModel.get_characteristics()` passing `self.width` and `len(points)` to
+  `np.full()` in the wrong order, and added unit test.
+- Fixed `PyChopModelNonFermi._get_chop_times()` raising `KeyError` on single-frequency
+  configurations due to missing `default_phase` and `is_phase_independent` keys in the
+  synthetic source chopper.
 
 ### Documentation
 
@@ -58,6 +67,8 @@
   - Patched `importlib.resources.files()` in the `Instrument` tests, in place of the removed
     `INSTRUMENT_DATA_PATH`. ([#65](https://github.com/pace-neutrons/resins/pull/65))
   - Set pytest `testpaths` to `tests/`, so `pytest` skips the developer scripts in `dev/`.
+- Type checking
+  - Corrected static type annotations across `src/resins/`.
 - Dependencies
   - Moved the documentation requirements from `docs/requirements.txt` to a `doc` dependency group
     in `pyproject.toml`. (Possible now that `sphinx_parsed_codeblock` is on PyPI.)
