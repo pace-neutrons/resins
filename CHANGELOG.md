@@ -3,8 +3,6 @@
 ### Requirements
 
 - Removed the `typing_extensions` dependency. (Python 3.11 is sufficient.)
-- Added static typing requirements to `lint` group: `ty ~= 1.4`, `jaxtyping ~= 0.3.11`,
-  `scipy-stubs ~= 1.17`, and `types-PyYAML ~= 6.0`.
 
 ### Added
 
@@ -73,8 +71,10 @@
   - Set pytest `testpaths` to `tests/`, so `pytest` skips the developer scripts in `dev/`.
 - Type checking
   - Corrected static type annotations across `src/resins/`.
-  - Added static type checking requirements to GitHub Actions `lint` workflow.
+  - Added `ty check` to the GitHub Actions `lint` workflow.
 - Dependencies
+  - Added static type checking packages to the `lint` dependency group: `ty ~= 1.4`,
+    `jaxtyping ~= 0.3.11`, `scipy-stubs ~= 1.17`, and `types-PyYAML ~= 6.0`.
   - Moved the documentation requirements from `docs/requirements.txt` to a `doc` dependency group
     in `pyproject.toml`. (Possible now that `sphinx_parsed_codeblock` is on PyPI.)
     ([#66](https://github.com/pace-neutrons/resins/pull/66))
