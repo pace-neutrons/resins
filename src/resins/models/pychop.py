@@ -763,8 +763,7 @@ class PyChopModel(
         chopper_list = list(choppers.values())
         last_chopper = chopper_list[-1]
         mod_chop = last_chopper["distance"]
-        raw_ap_chop = last_chopper.get("aperture_distance")
-        ap_chop = raw_ap_chop if isinstance(raw_ap_chop, (int, float)) else mod_chop
+        ap_chop = last_chopper.get("aperture_distance", mod_chop)
 
         return mod_chop, ap_chop, chopper_list[0]["distance"]
 
