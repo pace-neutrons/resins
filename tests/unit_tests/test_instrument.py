@@ -341,23 +341,14 @@ def test_unknown_model_argument_error_lists_accepted_arguments(instrument, mock_
     assert "accepts no keyword arguments" not in message
 
 
-def test_unknown_model_argument_error_no_settings(instrument):
+def test_unknown_model_argument_error_no_settings(instrument, mocker):
     """A model with no settings must not produce a dangling colon."""
     signature = inspect.Signature(
         [inspect.Parameter("model_name", inspect.Parameter.POSITIONAL_OR_KEYWORD)]
     )
+    mocker.patch.object(i.Instrument, "get_model_signature", return_value=signature)
 
-    class SettingsFreeInstrument:
-        name = instrument.name
-        version = instrument.version
-
-        @staticmethod
-        def get_model_signature(model_name):  # ruff: ignore[unused-static-method-parameter]
-            return signature
-
-    error = i.UnknownModelArgumentError(
-        {"bogus"}, "mock_v3", typing.cast("i.Instrument", SettingsFreeInstrument())
-    )
+    error = i.UnknownModelArgumentError({"bogus"}, "mock_v3", instrument)
 
     message = str(error)
 
