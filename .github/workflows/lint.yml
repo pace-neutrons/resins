@@ -22,3 +22,6 @@ jobs:
 
     - name: Ruff format check
       run: uv run --only-group lint ruff format --check --diff
+
+    - name: Ty check
+      run: uv run ty check

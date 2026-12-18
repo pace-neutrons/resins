@@ -46,7 +46,11 @@ dev = [
     {include-group = "test"},
 ]
 lint = [
+    "jaxtyping ~= 0.3.11",
     "ruff ~= 0.17.7",
+    "scipy-stubs ~= 1.17",
+    "ty ~= 1.4",
+    "types-PyYAML ~= 6.0",
 ]
 test = [
     "pytest >= 8.3.2",
@@ -206,6 +210,9 @@ extend-ignore-names = ["to_meV", "meV", "delta_G", "lam2TOF", "uSec", "chopVel",
 
 [tool.ruff.lint.mccabe]
 max-complexity = 15
+
+[tool.ty.src]
+include = ["src", "tests"]
 
 [tool.versioningit]
 # Fallback for environments without usable Git metadata (e.g. an unpacked sdist,

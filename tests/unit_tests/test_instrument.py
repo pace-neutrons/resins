@@ -29,7 +29,7 @@ class MockModelData(ModelData):
 
 
 class MockModel(InstrumentModel):
-    input = 1
+    input = ("energy",)
     output = 1
     data_class = MockModelData
 
@@ -40,20 +40,20 @@ class MockModel(InstrumentModel):
         self.kwarg1 = kwarg1
         self.kwarg2 = kwarg2
 
-    def __call__(self, frequencies, *args, **kwargs):
-        return frequencies
+    def __call__(self, points, data, *meshes):
+        return points
 
     def get_characteristics(self, points):
         return {"sigma": np.ones((len(points), 1))}
 
-    def get_kernel(self, points, mesh):
-        return np.zeros_like(mesh)
+    def get_kernel(self, points, *meshes):
+        return np.zeros_like(meshes[0])
 
-    def get_peak(self, points, mesh):
-        return np.zeros_like(mesh)
+    def get_peak(self, points, *meshes):
+        return np.zeros_like(meshes[0])
 
-    def broaden(self, points, data, mesh):
-        return np.zeros_like(mesh)
+    def broaden(self, points, data, *meshes):
+        return np.zeros_like(meshes[0])
 
 
 @pytest.fixture
@@ -341,21 +341,14 @@ def test_unknown_model_argument_error_lists_accepted_arguments(instrument, mock_
     assert "accepts no keyword arguments" not in message
 
 
-def test_unknown_model_argument_error_no_settings(instrument):
+def test_unknown_model_argument_error_no_settings(instrument, mocker):
     """A model with no settings must not produce a dangling colon."""
     signature = inspect.Signature(
         [inspect.Parameter("model_name", inspect.Parameter.POSITIONAL_OR_KEYWORD)]
     )
+    mocker.patch.object(i.Instrument, "get_model_signature", return_value=signature)
 
-    class SettingsFreeInstrument:
-        name = instrument.name
-        version = instrument.version
-
-        @staticmethod
-        def get_model_signature(model_name):  # ruff: ignore[unused-static-method-parameter]
-            return signature
-
-    error = i.UnknownModelArgumentError({"bogus"}, "mock_v3", SettingsFreeInstrument())
+    error = i.UnknownModelArgumentError({"bogus"}, "mock_v3", instrument)
 
     message = str(error)
 

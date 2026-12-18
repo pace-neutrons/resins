@@ -34,7 +34,7 @@ def boxcar_demo() -> None:
         y = (
             Instrument.from_default("IDEAL")
             .get_resolution_function("boxcar", width=width)
-            .get_kernel(np.array([[0.0]]), mesh=x)[0]
+            .get_kernel(np.array([[0.0]]), x)[0]
         )
 
         ax.hlines(1 / width, *x_range, linestyle="--")
@@ -63,7 +63,7 @@ def triangle_demo() -> None:
                 "triangle",
                 fwhm=fwhm,
             )
-            .get_kernel(np.array([[0.0]]), mesh=kernel_mesh)[0]
+            .get_kernel(np.array([[0.0]]), kernel_mesh)[0]
         )
 
         axes[0].plot(kernel_mesh, y, "o-", label=f"FWHM {fwhm}")
@@ -83,7 +83,7 @@ def triangle_demo() -> None:
             "triangle",
             fwhm=fwhm,
         )
-        .get_peak(np.array(peak_positions)[:, None], mesh=peak_mesh)
+        .get_peak(np.array(peak_positions)[:, None], peak_mesh)
     )
 
     for position, peak, color in zip(peak_positions, y, ["C0", "C1", "C2"], strict=True):

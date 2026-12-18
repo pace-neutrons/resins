@@ -56,7 +56,7 @@ def test_floor_below_polynomial_matches_polynomial_1d():
 
 def test_missing_minimum_sigma_rejected():
     with pytest.raises(TypeError):
-        FlooredPolynomialModelData(
+        FlooredPolynomialModelData(  # ty: ignore[missing-argument]
             form="floored_polynomial",
             citation=[""],
             defaults={},

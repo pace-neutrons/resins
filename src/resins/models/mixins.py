@@ -9,15 +9,55 @@ implementation of a method overrides the abstract declaration in ``InstrumentMod
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import numpy as np
 from scipy.stats import norm
 
 if TYPE_CHECKING:
-    from jaxtyping import Float
+    from typing import Self
 
-    from .model_base import InstrumentModel
+    from jaxtyping import Float
+    from ty_extensions import Intersection
+
+    class _HasCharacteristics(Protocol):
+        def get_characteristics(
+            self, points: Float[np.ndarray, "sample dimension=1"]
+        ) -> dict[str, Float[np.ndarray, " sample"]]: ...
+
+    class _HasGetPeak(Protocol):
+        def get_peak(
+            self,
+            points: Float[np.ndarray, "sample dimension=1"],
+            *meshes: Float[np.ndarray, " mesh"],
+        ) -> Float[np.ndarray, "sample mesh"]: ...
+
+
+def unpack_1d_mesh(meshes: tuple[Float[np.ndarray, " mesh"], ...]) -> Float[np.ndarray, " mesh"]:
+    """
+    Validate and extract the single 1D mesh from ``*meshes``.
+
+    Parameters
+    ----------
+    meshes
+        Tuple of mesh arrays passed via ``*meshes``.
+
+    Returns
+    -------
+    mesh
+        The single 1D mesh array.
+
+    Raises
+    ------
+    ValueError
+        If ``meshes`` does not contain exactly one 1D array.
+    """
+    if len(meshes) != 1:
+        raise ValueError(f"Expected 1 mesh for 1D model, got {len(meshes)}.")
+    mesh = meshes[0]
+    if mesh.ndim != 1:
+        raise ValueError(f"`mesh` must be a 1D array, got {mesh.ndim} dimensions.")
+    return mesh
 
 
 class GaussianKernel1DMixin:
@@ -37,58 +77,60 @@ class GaussianKernel1DMixin:
     """
 
     def get_kernel(
-        self,
+        self: Intersection[Self, _HasCharacteristics],
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         """
-        Compute the Gaussian kernel centered on zero on `mesh` at each point in `points`.
+        Compute the Gaussian kernel centered on zero on a 1D mesh at each point in `points`.
 
         Parameters
         ----------
         points
             The energy transfer or momentum scalar for which to compute the kernel. This *must* be
             a Nx1 2D array where N is the number of w/Q values.
-        mesh
-            The mesh on which to evaluate the kernel. A 1D array which must encompass 0.
+        *meshes
+            A single 1D mesh array on which to evaluate the kernel. Must encompass 0.
 
         Returns
         -------
         kernels
             The Gaussian kernel at w/Q point as given by this model, computed on the
-            `mesh` and centered on zero. This is a 2D N x M array where N is the number of w/Q
-            values and M is the length of the `mesh` array.
+            mesh and centered on zero. This is a 2D N x M array where N is the number of w/Q
+            values and M is the length of the mesh array.
         """
+        mesh = unpack_1d_mesh(meshes)
         return self._get_kernel(points, mesh, 0.0)
 
     def get_peak(
-        self,
+        self: Intersection[Self, _HasCharacteristics],
         points: Float[np.ndarray, "sample dimension=1"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, "sample mesh"]:
         r"""
-        Compute the Gaussian broadening peak on `mesh` at each point in `points`.
+        Compute the Gaussian broadening peak on a 1D mesh at each point in `points`.
 
         Parameters
         ----------
         points
             The energy transfer or momentum scalar for which to compute the peak. This *must* be a
             Nx1 2D array where N is the number of w/Q values.
-        mesh
-            The mesh on which to evaluate the kernel. This is a 1D array which *must* span the
+        *meshes
+            A single 1D mesh array on which to evaluate the kernel. *Must* span the
             `points` w\Q space of interest.
 
         Returns
         -------
         peaks
             The Gaussian peak at each w/Q point in `points` as given by this model, computed on the
-            `mesh` and centered on the corresponding w/Q. This is a 2D N x M array where
-            N is the number of w/Q values and M is the length of the `mesh` array.
+            mesh and centered on the corresponding w/Q. This is a 2D N x M array where
+            N is the length of the `points` array and M is the length of the mesh array.
         """
+        mesh = unpack_1d_mesh(meshes)
         return self._get_kernel(points, mesh, points)
 
     def _get_kernel(
-        self: InstrumentModel,
+        self: _HasCharacteristics,
         points: Float[np.ndarray, "sample dimension=1"],
         mesh: Float[np.ndarray, " mesh"],
         displacement: float | Float[np.ndarray, " sample"] = 0.0,
@@ -135,13 +177,13 @@ class SimpleBroaden1DMixin:
     """
 
     def broaden(
-        self: InstrumentModel,
+        self: _HasGetPeak,
         points: Float[np.ndarray, "sample dimension=1"],
         data: Float[np.ndarray, " data"],
-        mesh: Float[np.ndarray, " mesh"],
+        *meshes: Float[np.ndarray, " mesh"],
     ) -> Float[np.ndarray, " spectrum"]:
         """
-        Broadens the `data` on the full `mesh` using the straightforward scheme.
+        Broadens the `data` on a 1D mesh using the straightforward scheme.
 
         Parameters
         ----------
@@ -152,14 +194,15 @@ class SimpleBroaden1DMixin:
             of the `data` array.
         data
             The intensities at the w/Q `points`.
-        mesh
-            The mesh to use for the broadening. This is a 1D array which *must* span the entire
+        *meshes
+            A single 1D mesh array to use for the broadening. *Must* span the entire
             `points` space of interest.
 
         Returns
         -------
         spectrum
-            The broadened spectrum. This is a 1D array of the same length as `mesh`.
+            The broadened spectrum. This is a 1D array of the same length as the mesh.
         """
+        mesh = unpack_1d_mesh(meshes)
         kernels = self.get_peak(points, mesh)
         return np.einsum("i,ij...->j...", data, kernels)
